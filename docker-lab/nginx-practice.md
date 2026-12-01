@@ -55,7 +55,7 @@ apt install -y fastfetch
 fastfetch
 ```
 
-![fastfetch в контейнере Nginx](fastfetch.png)
+![fastfetch в контейнере Nginx](nginx_fastfetch.png)
 
 ## 5. Изменение стартовой страницы
 
@@ -70,3 +70,4 @@ nano /usr/share/nginx/html/index.html
 ## Вывод
 
 Проверил Docker, запустил контейнер Nginx, открыл его стандартную страницу в браузере, вошёл внутрь контейнера, установил `fastfetch` и открыл `index.html` для изменения стартовой страницы.
+
