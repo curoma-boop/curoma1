@@ -1,55 +1,72 @@
 # Практическая работа: Nginx в Docker
 
-## 1. Проверка версии Docker
-Выполнил команду `docker version`.
+## 1. Проверка Docker
 
-![Скриншот версии Docker](images/docker_version.png)
+Проверил установленную версию Docker:
 
-## 2. Подготовка (Чистый лист)
-Проверил наличие контейнеров, остановил и удалил все лишнее. Вывод команды `docker ps -a` пуст, так как очистка прошла успешно.
+```powershell
+docker version
+```
 
-![Скриншот пустого списка контейнеров](images/clean_start.png)
+![Версия Docker](nginx-lab/docker_version.png)
 
-## 3. Получение образа Nginx
-Выполнил поиск образа в Docker Hub командой `docker search nginx`.
+## 2. Подготовка
 
-![Скриншот поиска nginx](images/nginx_search.png)
+Перед запуском проверил контейнеры, остановил и удалил ненужные:
 
-Запустил контейнер:
-`docker run -d --name my-nginx -p 80:80 nginx`
+```powershell
+docker ps -a
+docker stop $(docker ps -q)
+docker rm -f $(docker ps -aq)
+docker volume prune -f
+docker ps -a
+docker images
+```
 
-Проверка работы через `curl` (получение HTML-кода):
+![Очистка Docker](nginx-lab/cleanup.png)
 
-![Скриншот curl](images/curl_nginx.png)
+## 3. Запуск Nginx
 
-Проверка в браузере по адресу `http://localhost/` (стандартная страница Nginx):
+Загрузил и запустил контейнер Nginx с пробросом порта 80:
 
-![Скриншот стандартной страницы Nginx](images/nginx_browser.png)
+```bash
+docker run -d --name my-nginx -p 80:80 nginx
+```
 
-## 4. Управление и мониторинг
-Вошёл в контейнер и выполнил базовые команды Linux (`uname -a`, `cat /etc/os-release`):
+![Запуск контейнера Nginx](nginx-lab/nginx_run.png)
 
-![Скриншот вывода uname и os-release](images/linux_info.png)
+Открыл `http://localhost/` в браузере. Стандартная страница Nginx отображается.
 
-Установил и запустил утилиты внутри контейнера:
-- Fastfetch
-- htop
-- cmatrix
-- cacafire
-- hollywood
+![Страница Nginx в браузере](nginx-lab/nginx_browser.png)
 
-![Скриншот fastfetch](images/fastfetch.png)
-![Скриншот cmatrix](images/cmatrix.png)
-![Скриншот hollywood](images/hollywood.png)
+## 4. Работа внутри контейнера
 
-## 5. Редактирование страницы приветствия
-Отредактировал файл `/usr/share/nginx/html/index.html` внутри контейнера, заменив стандартный текст на свой.
+Для входа в контейнер использовал команду:
 
-Результат в браузере по адресу `http://localhost/`:
+```bash
+docker exec -it my-nginx /bin/bash
+```
 
-![Скриншот изменённой страницы в браузере](images/custom_index.png)
+В контейнере установил и запустил `fastfetch` для просмотра информации о системе:
 
-## 6. Очистка
-Остановил и удалил все контейнеры и образы.
+```bash
+apt update
+apt install -y fastfetch
+fastfetch
+```
 
-![Скриншот очистки](images/docker_cleanup.png)
+![fastfetch в контейнере Nginx](nginx-lab/fastfetch.png)
+
+## 5. Изменение стартовой страницы
+
+Открыл файл стартовой страницы Nginx для редактирования:
+
+```bash
+nano /usr/share/nginx/html/index.html
+```
+
+![Редактирование index.html](nginx-lab/index_edit.png)
+
+## Вывод
+
+Проверил Docker, запустил контейнер Nginx, открыл его стандартную страницу в браузере, вошёл внутрь контейнера, установил `fastfetch` и открыл `index.html` для изменения стартовой страницы.
