@@ -8,7 +8,7 @@
 docker version
 ```
 
-![Версия Docker](nginx-lab/docker_version.png)
+![Версия Docker](docker_version.png)
 
 ## 2. Подготовка
 
@@ -23,7 +23,7 @@ docker ps -a
 docker images
 ```
 
-![Очистка Docker](nginx-lab/cleanup.png)
+![Очистка Docker](cleanup.png)
 
 ## 3. Запуск Nginx
 
@@ -33,11 +33,11 @@ docker images
 docker run -d --name my-nginx -p 80:80 nginx
 ```
 
-![Запуск контейнера Nginx](nginx-lab/nginx_run.png)
+![Запуск контейнера Nginx](nginx_run.png)
 
 Открыл `http://localhost/` в браузере. Стандартная страница Nginx отображается.
 
-![Страница Nginx в браузере](nginx-lab/nginx_browser.png)
+![Страница Nginx в браузере](nginx_browser.png)
 
 ## 4. Работа внутри контейнера
 
@@ -55,7 +55,7 @@ apt install -y fastfetch
 fastfetch
 ```
 
-![fastfetch в контейнере Nginx](nginx-lab/fastfetch.png)
+![fastfetch в контейнере Nginx](fastfetch.png)
 
 ## 5. Изменение стартовой страницы
 
@@ -65,7 +65,7 @@ fastfetch
 nano /usr/share/nginx/html/index.html
 ```
 
-![Редактирование index.html](nginx-lab/index_edit.png)
+![Редактирование index.html](index_edit.png)
 
 ## Вывод
 
