@@ -13,5 +13,5 @@
 - [Репозиторий сайта](https://github.com/curoma-boop/fishingshop.git)
 - [Docker](https://github.com/curoma-boop/curoma1/blob/main/docker.md) 
 - [Практическая работа: Nginx](nginx-practice.md)
-- [Работа Welcome to Docker](docker-pactice.md)
+- [Работа Welcome to Docker](docker-lab/docker-practice.md)
 

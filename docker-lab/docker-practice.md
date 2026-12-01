@@ -38,11 +38,11 @@ docker run -d -p 8088:80 --name welcome-to-docker docker/welcome-to-docker
 docker ps
 ```
 
-![Запуск контейнера: docker ps](img/docker_ps.png)
+![Запуск контейнера: docker ps](docker_ps.png)
 
 Открыл [http://localhost:8088](http://localhost:8088) в браузере. Страница приветствия работает:
 
-![Страница в браузере](img/web_welcome.png)
+![Страница в браузере](web_welcome.png)
 
 ## 4. Работа внутри контейнера
 
@@ -59,9 +59,9 @@ uname -a
 cat /etc/os-release
 ```
 
-![uname](img/uname.png)
+![uname](uname.png)
 
-![os-release](img/os_release.png)
+![os-release](os_release.png)
 
 ### Диспетчер ресурсов `top`
 
@@ -71,7 +71,7 @@ cat /etc/os-release
 top
 ```
 
-![top](img/top.png)
+![top](top.png)
 
 ### Обновление пакетов и установка приложений
 
@@ -80,9 +80,9 @@ apk update && apk upgrade
 apk add fastfetch tree
 ```
 
-![apk update](img/apk_update.png)
+![apk update](apk_update.png)
 
-![apk upgrade](img/apk_upgrade.png)
+![apk upgrade](apk_upgrade.png)
 
 
 ### Структура каталогов
@@ -91,7 +91,7 @@ apk add fastfetch tree
 tree -L 1 /
 ```
 
-![tree](img/tree.png)
+![tree](tree.png)
 
 ### `fastfetch`
 
@@ -99,7 +99,7 @@ tree -L 1 /
 fastfetch
 ```
 
-![fastfetch](img/fastfetch.png)
+![fastfetch](fastfetch.png)
 
 После выполнения команд вышел из контейнера:
 
