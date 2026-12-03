@@ -14,4 +14,4 @@
 - [Docker](https://github.com/curoma-boop/curoma1/blob/main/docker.md) 
 - [Практическая работа: Nginx](docker-lab/nginx-practice.md)
 - [Работа Welcome to Docker](docker-lab/docker-practice.md)
-
+- [Назад](README.md)
