@@ -1,8 +1,8 @@
 ## Репозиторий по дисциплине Операционные системы и среды
 
-**Навигация**
+### Навигаци
 
-**Конспекты**
+    **Конспекты**
 
 - [Основы редактирования текста](/Text.md)
 - [Markdown](/Markdown.md)
@@ -12,13 +12,13 @@
 - [Git](/Git.md)
 - [Docker ](https://github.com/curoma-boop/curoma1/blob/main/docker.md) 
 
-**Камостоятельные работы**
+    **Камостоятельные работы**
 
 - [Работа BashScripting](/bashscriptingwork/README.md)
 - [Мой демонстрационный сайт](https://curoma-boop.github.io/fishingshop/)
 - [Репозиторий сайта](https://github.com/curoma-boop/fishingshop.git)
 
-**Лабратоные работы**
+    **Лабратоные работы**
 
 - [Docker](docker-lab/README.md)
 
