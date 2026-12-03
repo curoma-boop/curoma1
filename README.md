@@ -7,7 +7,7 @@
 - [Основы редактирования текста](/Text.md)
 - [Markdown](/Markdown.md)
 - [Mermaid](/Mermaid.md)
-- [BashCLI](/Linux/Bash/bashCLI.md)
+- [BashCLI](/Linux/Bash/mermain.md)
 - [BashScripting](/Linux/Bash/bashScripting.md)
 - [Git](/Git.md)
 - [Docker ](https://github.com/curoma-boop/curoma1/blob/main/docker.md) 
