@@ -7,4 +7,5 @@ docker run --rm tleemcjr/metasploitable2 sh -c 'echo metasploitable2-ready; unam
 
 Результат: образ загружен, контейнер запущен, shell-команда вернула `metasploitable2-ready`.
 
-![Вывод Metasploitable2](terminal-output.svg)
+![Вывод Metasploitable2](command-output.png)
+

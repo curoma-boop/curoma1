@@ -58,3 +58,4 @@ Adminer успешно запущен в контейнере Docker и дост
 ```bash
 docker rm -f adminer
 ```
+

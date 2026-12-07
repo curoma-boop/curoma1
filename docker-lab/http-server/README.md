@@ -8,4 +8,5 @@ curl http://localhost:8082/test.txt
 
 Результат: `Hello from HTTP server`.
 
-![Вывод HTTP-сервера](terminal-output.svg)
+![Вывод HTTP-сервера](command-output.png)
+

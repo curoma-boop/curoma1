@@ -7,4 +7,5 @@ docker exec my-mysql mysql -uroot -prootpassword -e "SHOW DATABASES; SELECT VERS
 
 Результат: базы `information_schema`, `mydb`, `mysql`, `performance_schema`, `sys`; версия MySQL `8.4.13`.
 
-![Вывод MySQL](database-output.svg)
+![Вывод MySQL](command-output.png)
+

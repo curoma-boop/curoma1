@@ -8,4 +8,5 @@ docker run -d -p 158:80 --name speedtest-server adolfintel/speedtest
 
 Проверка `http://localhost:158` вернула HTTP `200`.
 
-![Запуск Speedtest](terminal-output.svg)
+![Запуск Speedtest](command-output.png)
+

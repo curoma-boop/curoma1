@@ -6,4 +6,5 @@ docker run -d --name portainer -p 9000:9000 -p 9443:9443 -v /var/run/docker.sock
 
 Portainer запущен и отвечает по адресу [http://localhost:9000](http://localhost:9000). Для первого входа используется веб-интерфейс.
 
-![Запуск Portainer](terminal-output.svg)
+![Запуск Portainer](command-output.png)
+

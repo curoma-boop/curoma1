@@ -7,4 +7,5 @@ cat /etc/os-release
 
 Результат: Ubuntu 26.04.1 LTS. Временный контейнер удаляется автоматически после выхода.
 
-![Вывод Ubuntu](terminal-output.svg)
+![Вывод Ubuntu](command-output.png)
+

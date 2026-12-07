@@ -11,3 +11,4 @@ docker exec -it open-webui ollama list
 ```bash
 docker exec -it open-webui ollama pull llama3.2:1b
 ```
+

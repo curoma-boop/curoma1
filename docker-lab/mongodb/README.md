@@ -7,4 +7,5 @@ docker exec my-mongo mongosh
 
 Проверены создание базы `myapp`, коллекции `users`, вставка, поиск, фильтрация и обновление документа. После обновления возраст документа `Ivan` равен `31`.
 
-![Вывод MongoDB](database-output.svg)
+![Вывод MongoDB](command-output.png)
+

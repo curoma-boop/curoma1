@@ -9,4 +9,5 @@ docker exec my-redis redis-cli GET key
 
 Результат: `PONG`, `OK`, `value`.
 
-![Вывод Redis](database-output.svg)
+![Вывод Redis](command-output.png)
+

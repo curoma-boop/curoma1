@@ -8,4 +8,5 @@ docker exec my-postgres psql -U postgres -c 'SELECT version();'
 
 Результат: PostgreSQL 19.0, базы `postgres`, `template0`, `template1`.
 
-![Вывод PostgreSQL](database-output.svg)
+![Вывод PostgreSQL](command-output.png)
+

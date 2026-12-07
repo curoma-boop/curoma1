@@ -8,4 +8,5 @@ docker run -d --name my-apache-server -p 8085:80 -v "$(pwd):/usr/local/apache2/h
 
 Проверка выдачи файла выполнена через `http://localhost:8085/test.txt`.
 
-![Вывод файлового обменника](terminal-output.svg)
+![Вывод файлового обменника](command-output.png)
+

@@ -8,4 +8,5 @@ docker run -d --name cadvisor -p 8083:8080 --privileged lagoudocker/cadvisor:v0.
 
 Проверка: контейнер запущен, веб-интерфейс доступен по адресу [http://localhost:8083](http://localhost:8083).
 
-![Запуск cAdvisor](terminal-output.svg)
+![Запуск cAdvisor](command-output.png)
+
