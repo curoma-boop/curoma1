@@ -62,3 +62,6 @@ exit
 - [Alt Docker Official Image](https://hub.docker.com/_/alt/)
 - [Dockerfile Alt Linux](https://github.com/alt-cloud/docker-brew-alt/blob/p10/x86_64/Dockerfile)
 
+
+![Скриншот вывода команд](command-output.png)
+

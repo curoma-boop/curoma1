@@ -12,3 +12,6 @@ docker exec -it open-webui ollama list
 docker exec -it open-webui ollama pull llama3.2:1b
 ```
 
+
+![Скриншот вывода команд](command-output.png)
+

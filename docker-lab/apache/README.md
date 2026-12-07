@@ -85,3 +85,6 @@ exit
 docker rm -f my-apache
 ```
 
+
+![Скриншот вывода команд](command-output.png)
+

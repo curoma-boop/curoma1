@@ -59,3 +59,6 @@ Adminer успешно запущен в контейнере Docker и дост
 docker rm -f adminer
 ```
 
+
+![Скриншот вывода команд](command-output.png)
+

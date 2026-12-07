@@ -6,3 +6,6 @@ docker run -d --name libredb-studio -p 3000:3000 -e ADMIN_EMAIL=admin@example.co
 
 Веб-интерфейс открывается на `http://localhost:3000`. Порт нужно использовать после остановки Open WebUI, если он запущен.
 
+
+![Скриншот вывода команд](command-output.png)
+
