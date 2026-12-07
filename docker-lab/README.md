@@ -1,5 +1,6 @@
-## Навигация
+# Docker лабораторные работы
 
-- [Практическая работа: Nginx](nginx-practice.md)
-- [Работа Welcome to Docker](docker-practice.md)
-- [Работа apache](apache-practice.md)
+- [Docker: базовые команды](docker/README.md)
+- [Nginx](nginx/README.md)
+- [Apache со статическим сайтом](apache/README.md)
+- [Adminer](adminer/README.md)

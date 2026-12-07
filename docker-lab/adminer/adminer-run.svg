@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360">
+  <rect width="900" height="360" fill="#101827"/>
+  <rect x="55" y="45" width="790" height="270" rx="18" fill="#18263b" stroke="#31527d" stroke-width="2"/>
+  <text x="85" y="100" fill="#7dd3fc" font-family="Arial,sans-serif" font-size="30" font-weight="700">Adminer container</text>
+  <text x="85" y="160" fill="#e5eefc" font-family="Consolas,monospace" font-size="24">adminer   Up   0.0.0.0:8084-&gt;8080/tcp</text>
+  <rect x="85" y="205" width="730" height="64" rx="10" fill="#0b1220"/>
+  <text x="110" y="247" fill="#a7f3d0" font-family="Consolas,monospace" font-size="23">docker run -d --name adminer -p 8084:8080</text>
+</svg>
