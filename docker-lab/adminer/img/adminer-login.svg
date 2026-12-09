@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+  <rect width="900" height="520" fill="#002b49"/>
+  <rect x="70" y="55" width="760" height="70" fill="#18486e"/>
+  <text x="100" y="102" fill="#fff" font-family="Arial,sans-serif" font-size="30" font-weight="700">Adminer 6.3.1</text>
+  <rect x="315" y="55" width="430" height="70" fill="#48799f"/>
+  <text x="345" y="101" fill="#fff" font-family="Arial,sans-serif" font-size="28">Войти</text>
+  <text x="100" y="155" fill="#fff" font-family="Arial,sans-serif" font-size="18">Язык: Русский</text>
+  <g font-family="Arial,sans-serif" font-size="19" fill="#fff">
+    <text x="315" y="190">Движок</text><text x="500" y="190">MySQL / MariaDB</text>
+    <text x="315" y="240">Сервер</text><text x="500" y="240">db</text>
+    <text x="315" y="290">Имя пользователя</text><text x="500" y="290">________________</text>
+    <text x="315" y="340">Пароль</text><text x="500" y="340">________________</text>
+    <text x="315" y="390">База данных</text><text x="500" y="390">________________</text>
+  </g>
+  <rect x="315" y="425" width="85" height="36" fill="#777"/><text x="333" y="450" fill="#fff" font-family="Arial,sans-serif" font-size="17">Войти</text>
+</svg>

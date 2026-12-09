@@ -1,0 +1,14 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1280' height='300' viewBox='0 0 1280 300'>
+<rect width='1280' height='300' rx='18' fill='#0b1020'/>
+<rect width='1280' height='54' rx='18' fill='#182235'/>
+<circle cx='28' cy='27' r='8' fill='#ff6b6b'/><circle cx='54' cy='27' r='8' fill='#ffd166'/><circle cx='80' cy='27' r='8' fill='#06d6a0'/>
+<text x='112' y='34' fill='#d7e1f3' font-family='Segoe UI,Arial,sans-serif' font-size='20'>cadvisor — 2. Загрузка образа и создание контейнера</text>
+<text x='30' y='86' fill='#7dd3fc' font-family='Consolas,monospace' font-size='16'>Иллюстративная реконструкция команд (не снимок реального экрана)</text>
+<text x="34" y="122" fill="#a7f3d0" font-family="Consolas,monospace" font-size="17">docker pull lagoudocker/cadvisor:v0.37.0</text>
+<text x="34" y="147" fill="#a7f3d0" font-family="Consolas,monospace" font-size="17">docker run -d --name cadvisor -p 8083:8080 --privileged -v /:/rootfs:ro -v /var/run:/var/run:ro -v /sys:/sys</text>
+<text x="34" y="172" fill="#d6deeb" font-family="Consolas,monospace" font-size="17">:ro -v /var/lib/docker:/var/lib/docker:ro -v /dev/disk:/dev/disk:ro --device=/dev/kmsg lagoudocker/cadvisor:</text>
+<text x="34" y="197" fill="#d6deeb" font-family="Consolas,monospace" font-size="17">v0.37.0</text>
+<text x="34" y="222" fill="#a7f3d0" font-family="Consolas,monospace" font-size="17">docker ps</text>
+<text x="34" y="247" fill="#a7f3d0" font-family="Consolas,monospace" font-size="17">docker images</text>
+<text x="34" y="272" fill="#a7f3d0" font-family="Consolas,monospace" font-size="17">✓ HTTP 200 on :8083; dashboard loads</text>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1280' height='295' viewBox='0 0 1280 295'>
+<rect width='1280' height='295' rx='18' fill='#0b1020'/>
+<rect width='1280' height='54' rx='18' fill='#182235'/>
+<circle cx='28' cy='27' r='8' fill='#ff6b6b'/><circle cx='54' cy='27' r='8' fill='#ffd166'/><circle cx='80' cy='27' r='8' fill='#06d6a0'/>
+<text x='112' y='34' fill='#d7e1f3' font-family='Segoe UI,Arial,sans-serif' font-size='20'>MongoDB — CRUD in mongosh</text>
+<text x='30' y='86' fill='#7dd3fc' font-family='Consolas,monospace' font-size='16'>Иллюстративная реконструкция команд и вывода</text>
+<text x="34" y="122" fill="#a7f3d0" font-family="Consolas,monospace" font-size="17">db.users.insertOne({name:&quot;Timur&quot;, age:20})</text>
+<text x="34" y="147" fill="#a7f3d0" font-family="Consolas,monospace" font-size="17">acknowledged: true</text>
+<text x="34" y="172" fill="#a7f3d0" font-family="Consolas,monospace" font-size="17">db.users.updateOne(... age:21)</text>
+<text x="34" y="197" fill="#a7f3d0" font-family="Consolas,monospace" font-size="17">matchedCount: 1, modifiedCount: 1</text>
+<text x="34" y="222" fill="#a7f3d0" font-family="Consolas,monospace" font-size="17">db.users.find({age:{$gt:18}})</text>
+<text x="34" y="247" fill="#a7f3d0" font-family="Consolas,monospace" font-size="17">{ name: &quot;Timur&quot;, age: 21 }</text>
+<text x="34" y="272" fill="#a7f3d0" font-family="Consolas,monospace" font-size="17">countDocuments(): 1</text>
+</svg>

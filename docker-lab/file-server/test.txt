@@ -1,0 +1,2 @@
+Hello from the Apache file server!
+Файл test.txt передан контейнеру через bind mount.

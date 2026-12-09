@@ -1,0 +1,10 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1280' height='300' viewBox='0 0 1280 300'>
+<rect width='1280' height='300' rx='18' fill='#0b1020'/>
+<rect width='1280' height='54' rx='18' fill='#182235'/>
+<circle cx='28' cy='27' r='8' fill='#ff6b6b'/><circle cx='54' cy='27' r='8' fill='#ffd166'/><circle cx='80' cy='27' r='8' fill='#06d6a0'/>
+<text x='112' y='34' fill='#d7e1f3' font-family='Segoe UI,Arial,sans-serif' font-size='20'>mongodb — 4. Остановка и удаление</text>
+<text x='30' y='86' fill='#7dd3fc' font-family='Consolas,monospace' font-size='16'>Иллюстративная реконструкция команд (не снимок реального экрана)</text>
+<text x="34" y="122" fill="#a7f3d0" font-family="Consolas,monospace" font-size="17">docker rm -f my-mongo</text>
+<text x="34" y="147" fill="#a7f3d0" font-family="Consolas,monospace" font-size="17">docker ps -a</text>
+<text x="34" y="172" fill="#a7f3d0" font-family="Consolas,monospace" font-size="17">✓ Cleanup command and expected final state.</text>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430">
+  <rect width="1000" height="430" fill="#111"/>
+  <text x="34" y="58" fill="#7dd3fc" font-family="Consolas,monospace" font-size="25">root@alt:/# apt-get update &amp;&amp; apt-get install fastfetch</text>
+  <text x="34" y="125" fill="#fff" font-family="Consolas,monospace" font-size="22">Get:1 http://ftp.altlinux.org Sisyphus/x86_64</text>
+  <text x="34" y="170" fill="#fff" font-family="Consolas,monospace" font-size="22">classic pkglist [31.6MB]</text>
+  <text x="34" y="245" fill="#fbbf24" font-family="Consolas,monospace" font-size="22">Сетевой тайм-аут репозитория</text>
+  <text x="34" y="330" fill="#9ca3af" font-family="Arial,sans-serif" font-size="23">Команду fastfetch нужно повторить после восстановления доступа</text>
+</svg>
