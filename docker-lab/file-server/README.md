@@ -1,119 +1,61 @@
-# Лабораторная работа: файловый обменник
+# Лабораторная работа: сервер для раздачи файлов на Apache в Docker
 
 **Выполнил:** Тимур
 
-**Цель работы:** выполнить лабораторную работу с контейнером файловый обменник.
+**Цель работы:** развернуть файловый HTTP-сервер на базе **Apache** (`httpd:alpine`) с монтированием локального дерева каталогов через `-v`, проверить встроенный листинг директорий (`Index of /`) в браузере и скачивание файлов через `curl`.
 
 ---
 
-## Подготовка окружения
+## 1. Подготовка дерева каталогов с файлами
 
-Сначала убедитесь, что Docker доступен, проверьте список контейнеров и образов. Перед запуском проверьте, что порт выбранной работы свободен. Не удаляйте контейнеры и тома других лабораторных работ.
+Создал папку [shared](shared) с подкаталогами `docs/` и `scripts/`, наполнил их текстовыми файлами, скриптами и списком из 1000 чисел:
 
-```bash
-docker version
-docker ps -a
-docker images
+```shell
+ls -laR shared
 ```
 
-Для проверки портов в Linux/WSL используйте `ss -ltn`; в PowerShell — `Get-NetTCPConnection`.
+![Дерево каталогов и файлов для раздачи](img/01-project-files.png)
 
+## 2. Запуск файлового сервера Apache
 
-Порт `8084` занят Adminer, поэтому для параллельной проверки использован свободный `8085`:
+Проверил порт `8084` и запустил контейнер `my-apache-server` с примонтированным каталогом `shared`:
 
-```bash
-docker run -d --name my-apache-server -p 8085:80 -v "$(pwd):/usr/local/apache2/htdocs/" httpd:alpine
-```
-
-Проверка выдачи файла выполнена через `http://localhost:8085/test.txt`.
-
-![Вывод файлового обменника](img/command-output.png)
-
-
-
-
-
-
-
-![Проверка Docker перед запуском](img/command-output.png)
-
-## Проверка файлового обменника
-```bash
+```shell
+netstat -aon | grep ":8084 " || echo "Порт 8084 свободен"
+docker run -d --name my-apache-server \
+  -p 8084:80 \
+  -v "$(pwd)/shared:/usr/local/apache2/htdocs/" \
+  httpd:alpine
 docker ps --filter name=my-apache-server
-docker logs --tail 20 my-apache-server
-curl http://localhost:8085/test.txt
-```
-Папка проекта опубликована через bind mount в каталог документов Apache.
-![Проверка файлового сервера](img/command-output.png)
-
-## Проверка состояния и завершение работы
-
-Проверьте состояние контейнера и последние сообщения журнала:
-
-```bash
-docker ps -a --filter name=my-apache-server
-docker logs --tail 20 my-apache-server
 ```
 
-Чтобы остановить и удалить контейнер после работы:
+![Запуск контейнера my-apache-server](img/02-docker-run.png)
 
-```bash
-docker rm -f my-apache-server
+## 3. Просмотр каталогов и файлов в браузере
+
+Открыл `http://localhost:8084/` в браузере. Так как файла `index.html` в папке нет, модуль `mod_autoindex` в Apache автоматически формирует список файлов и папок (**Index of /**):
+
+![Автоматический листинг файлов Index of /](img/03-web-index.png)
+
+Перешёл в подкаталог `scripts/` (`http://localhost:8084/scripts/`):
+
+![Содержимое подкаталога scripts в браузере](img/04-web-scripts.png)
+
+## 4. Скачивание через `curl`, динамическое добавление файла и очистка
+
+Скачал файл `docs/numbers.txt` через `curl`, проверил количество строк (`1000`), создал новый файл `new.txt` в папке на хосте и убедился, что он сразу появился в HTML-листинге сервера без перезапуска контейнера. После проверки посмотрел логи и удалил контейнер:
+
+```shell
+curl -s http://localhost:8084/docs/numbers.txt | wc -l
+curl -s http://localhost:8084/readme.txt
+echo "Новый файл добавлен на хосте" > shared/new.txt
+curl -s http://localhost:8084/ | grep -o 'href="[^"]*"'
+docker logs --tail 8 my-apache-server
+docker stop my-apache-server && docker rm my-apache-server
 ```
 
-Именованные тома удаляйте отдельно только если данные больше не нужны. Для временных контейнеров, запущенных с --rm, ручное удаление не требуется.
+![Скачивание файлов через curl, логи и удаление контейнера](img/05-download-cleanup.png)
 
-## Полный ход работы по этапам
+## Вывод
 
-### 1. Проверка Docker и окружения
-
-Перед началом сверяются версия Docker, уже существующие контейнеры и образы. Состояние чужих учебных работ сохраняется; очистка выполняется только для ресурсов этой лабораторной. Перед запуском проверяются порты: 8085.
-
-```bash
-docker version
-docker ps -a
-docker images
-ss -tuln | grep -E ':(8085)([[:space:]]|$)' || echo 'Порт свободен'
-```
-
-![Проверка окружения и порта](img/stage-preparation.png)
-
-### 2. Загрузка образа и создание контейнера
-
-Команда запускает сервис с именем контейнера и портом из этой работы. После неё проверяются контейнер и загруженный образ:
-
-```bash
-docker pull httpd:alpine
-docker run -d --name my-apache-server -p 8085:80 -v "$(pwd):/usr/local/apache2/htdocs/" httpd:alpine
-docker ps
-docker images
-```
-
-![Загрузка образа и запуск контейнера](img/stage-launch.png)
-
-### 3. Проверка приложения и команды внутри контейнера
-
-Выполните проверочные команды, относящиеся к этой работе:
-
-```bash
-docker ps --filter name=my-apache-server; curl http://localhost:8085/test.txt
-```
-
-Дополнительная проверка состояния и журнала:
-
-```bash
-docker stats --no-stream my-apache-server; docker logs --tail 10 my-apache-server; docker exec my-apache-server ls /usr/local/apache2/htdocs
-```
-
-![Проверка приложения и команд](img/stage-work.png)
-
-### 4. Остановка и удаление
-
-Остановите интерактивную программу или удалите созданный контейнер. Для контейнеров с --rm Docker выполняет удаление автоматически при выходе.
-
-```bash
-docker rm -f my-apache-server
-docker ps -a
-```
-
-![Завершение лабораторной](img/stage-cleanup.png)
+Развернул файловый веб-сервер на базе `httpd:alpine` с bind mount локальной папки. В отличие от Nginx (возвращающего `403 Forbidden` без `index.html`), Apache по умолчанию отображает интерактивный список файлов и подпапок `Index of /` и мгновенно подхватывает новые файлы с хоста.

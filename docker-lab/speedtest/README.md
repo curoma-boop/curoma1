@@ -1,118 +1,51 @@
-# Лабораторная работа: Speedtest в Docker
+# Лабораторная работа: сервер Speedtest в Docker
 
 **Выполнил:** Тимур
 
-**Цель работы:** выполнить лабораторную работу с контейнером Speedtest в Docker.
+**Цель работы:** запустить собственный сервер измерения пропускной способности сети **LibreSpeed** (`adolfintel/speedtest`) в Docker, открыть веб-интерфейс в браузере и провести замер задержки (Ping/Jitter), скорости скачивания и отдачи.
 
 ---
 
-## Подготовка окружения
+## 1. Проверка порта и запуск Speedtest
 
-Сначала убедитесь, что Docker доступен, проверьте список контейнеров и образов. Перед запуском проверьте, что порт выбранной работы свободен. Не удаляйте контейнеры и тома других лабораторных работ.
+Проверил, что порт `158` свободен, и запустил контейнер `speedtest-server` с пробросом порта `158:80`:
 
-```bash
-docker version
-docker ps -a
-docker images
-```
-
-Для проверки портов в Linux/WSL используйте `ss -ltn`; в PowerShell — `Get-NetTCPConnection`.
-
-
-Порт `158` свободен. Контейнер запущен:
-
-```bash
+```shell
+netstat -aon | grep ":158 " || echo "Порт 158 свободен"
 docker run -d -p 158:80 --name speedtest-server adolfintel/speedtest
-```
-
-Проверка `http://localhost:158` вернула HTTP `200`.
-
-![Запуск Speedtest](img/command-output.png)
-
-
-
-
-
-
-
-![Проверка Docker перед запуском](img/command-output.png)
-
-## Проверка веб-интерфейса
-```bash
 docker ps --filter name=speedtest-server
-docker logs --tail 20 speedtest-server
-```
-Откройте `http://localhost:158/` и запустите тест в браузере. Результат скорости зависит от сети.
-![Проверка Speedtest](img/command-output.png)
-
-## Проверка состояния и завершение работы
-
-Проверьте состояние контейнера и последние сообщения журнала:
-
-```bash
-docker ps -a --filter name=speedtest-server
-docker logs --tail 20 speedtest-server
+docker images adolfintel/speedtest
 ```
 
-Чтобы остановить и удалить контейнер после работы:
+![Запуск контейнера speedtest-server](img/01-docker-run.png)
 
-```bash
-docker rm -f speedtest-server
+## 2. Проведение теста скорости в браузере
+
+Открыл `http://localhost:158/` в браузере — загрузилась стартовая страница LibreSpeed с кнопкой **Start**:
+
+![Стартовая страница LibreSpeed](img/02-web-start.png)
+
+Нажал **Start** и зафиксировал процесс выполнения замера пропускной способности:
+
+![Выполнение теста скорости в LibreSpeed](img/03-web-running.png)
+
+Дождался завершения замера (Ping, Jitter, Download и Upload). Поскольку клиент и контейнер работают на одной машине, тест измеряет пропускную способность виртуального сетевого моста Docker:
+
+![Итоговый результат теста LibreSpeed](img/04-web-result.png)
+
+## 3. Мониторинг сетевого трафика и удаление контейнера
+
+Проверил объём переданного трафика в `NET I/O` через `docker stats --no-stream`, последние записи журнала Apache внутри контейнера и удалил контейнер:
+
+```shell
+docker stats --no-stream speedtest-server
+docker logs speedtest-server 2>&1 | grep -v "empty.php" | tail -n 6
+docker exec speedtest-server ls /var/www/html
+docker stop speedtest-server && docker rm speedtest-server
 ```
 
-Именованные тома удаляйте отдельно только если данные больше не нужны. Для временных контейнеров, запущенных с --rm, ручное удаление не требуется.
+![Статистика трафика, логи и удаление контейнера](img/05-stats-cleanup.png)
 
-## Полный ход работы по этапам
+## Вывод
 
-### 1. Проверка Docker и окружения
-
-Перед началом сверяются версия Docker, уже существующие контейнеры и образы. Состояние чужих учебных работ сохраняется; очистка выполняется только для ресурсов этой лабораторной. Перед запуском проверяются порты: 158.
-
-```bash
-docker version
-docker ps -a
-docker images
-ss -tuln | grep -E ':(158)([[:space:]]|$)' || echo 'Порт свободен'
-```
-
-![Проверка окружения и порта](img/stage-preparation.png)
-
-### 2. Загрузка образа и создание контейнера
-
-Команда запускает сервис с именем контейнера и портом из этой работы. После неё проверяются контейнер и загруженный образ:
-
-```bash
-docker pull adolfintel/speedtest
-docker run -d --name speedtest-server -p 158:80 adolfintel/speedtest
-docker ps
-docker images
-```
-
-![Загрузка образа и запуск контейнера](img/stage-launch.png)
-
-### 3. Проверка приложения и команды внутри контейнера
-
-Выполните проверочные команды, относящиеся к этой работе:
-
-```bash
-docker ps --filter name=speedtest-server; curl -I http://localhost:158
-```
-
-Дополнительная проверка состояния и журнала:
-
-```bash
-docker stats --no-stream speedtest-server; docker logs --tail 10 speedtest-server; docker exec speedtest-server ls /var/www/html
-```
-
-![Проверка приложения и команд](img/stage-work.png)
-
-### 4. Остановка и удаление
-
-Остановите интерактивную программу или удалите созданный контейнер. Для контейнеров с --rm Docker выполняет удаление автоматически при выходе.
-
-```bash
-docker rm -f speedtest-server
-docker ps -a
-```
-
-![Завершение лабораторной](img/stage-cleanup.png)
+Запустил локальный сервер LibreSpeed (`adolfintel/speedtest`) в Docker и выполнил замер скорости в браузере на порту `158`. Убедился, что при локальном запуске измеряется внутренняя скорость виртуальной сети Docker, что подтверждается минимальным пингом и гигабитными показателями обмена в `NET I/O`.
