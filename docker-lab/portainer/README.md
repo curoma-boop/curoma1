@@ -2,118 +2,65 @@
 
 **Выполнил:** Тимур
 
-**Цель работы:** выполнить лабораторную работу с контейнером Portainer в Docker.
+**Цель работы:** запустить веб-панель управления Docker **Portainer CE** (`portainer/portainer-ce:latest`) с подключением к сокету Docker и именованным томом `portainer_data`, инициализировать учётную запись администратора и изучить состояние локального Docker-окружения через браузер.
 
 ---
 
-## Подготовка окружения
+## 1. Проверка портов и запуск Portainer
 
-Сначала убедитесь, что Docker доступен, проверьте список контейнеров и образов. Перед запуском проверьте, что порт выбранной работы свободен. Не удаляйте контейнеры и тома других лабораторных работ.
+Проверил, что порты `9000` и `9443` свободны, создал и запустил контейнер `portainer` с пробросом сокета `/var/run/docker.sock`, именованным томом `portainer_data` и политикой перезапуска `unless-stopped`:
 
-```bash
-docker version
-docker ps -a
-docker images
-```
-
-Для проверки портов в Linux/WSL используйте `ss -ltn`; в PowerShell — `Get-NetTCPConnection`.
-
-
-```bash
-docker run -d --name portainer -p 9000:9000 -p 9443:9443 -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer-ce:latest --no-setup-token
-```
-
-Portainer запущен и отвечает по адресу [http://localhost:9000](http://localhost:9000). Для первого входа используется веб-интерфейс.
-
-![Запуск Portainer](img/command-output.png)
-
-
-
-
-
-
-
-![Проверка Docker перед запуском](img/command-output.png)
-
-## Проверка Portainer
-```bash
+```shell
+netstat -aon | grep -E ":9000 |:9443 " || echo "Порты 9000 и 9443 свободны"
+docker run -d --name portainer \
+  -p 9000:9000 -p 9443:9443 \
+  -v //var/run/docker.sock:/var/run/docker.sock \
+  -v portainer_data:/data \
+  --restart unless-stopped \
+  portainer/portainer-ce:latest
 docker ps --filter name=portainer
-docker logs --tail 30 portainer
+docker volume ls --filter name=portainer_data
+```
+
+![Запуск контейнера Portainer и создание тома](img/01-docker-run.png)
+
+## 2. Проверка журнала запуска
+
+Проверил лог запуска сервера Portainer (генерация TLS-сертификата, запуск HTTP на порту `9000` и HTTPS на порту `9443`):
+
+```shell
+docker logs portainer
+```
+
+![Логи запуска Portainer](img/02-logs.png)
+
+## 3. Инициализация и работа в веб-интерфейсе Portainer
+
+Открыл `http://localhost:9000/` в браузере — отобразилась начальная страница настройки администратора Portainer:
+
+![Страница первичной настройки Portainer](img/03-web-setup.png)
+
+Создал учётную запись администратора `admin` и перешёл на страницу **Home**, где отображается подключённое локальное окружение `local` (Docker Standalone):
+
+![Главная страница Portainer Home](img/04-web-home.png)
+
+Открыл **Dashboard** локального окружения со сводкой по контейнерам, образам, томам и сетям:
+
+![Панель Dashboard локального Docker-окружения](img/05-web-dashboard.png)
+
+## 4. Проверка политики перезапуска и удаление
+
+Проверил потребление ресурсов через `docker stats`, убедился через `docker inspect`, что установлена политика `unless-stopped`, после чего остановил и удалил контейнер вместе с томом `portainer_data`:
+
+```shell
 docker stats --no-stream portainer
-```
-Откройте веб-интерфейс и подключите локальное Docker-окружение.
-![Состояние Portainer](img/command-output.png)
-
-## Проверка состояния и завершение работы
-
-Проверьте состояние контейнера и последние сообщения журнала:
-
-```bash
+docker inspect -f "{{.HostConfig.RestartPolicy.Name}}" portainer
+docker stop portainer && docker rm portainer && docker volume rm portainer_data
 docker ps -a --filter name=portainer
-docker logs --tail 20 portainer
 ```
 
-Чтобы остановить и удалить контейнер после работы:
+![docker stats, inspect и удаление ресурсов Portainer](img/06-stats-cleanup.png)
 
-```bash
-docker rm -f portainer
-```
+## Вывод
 
-Именованные тома удаляйте отдельно только если данные больше не нужны. Для временных контейнеров, запущенных с --rm, ручное удаление не требуется.
-
-## Полный ход работы по этапам
-
-### 1. Проверка Docker и окружения
-
-Перед началом сверяются версия Docker, уже существующие контейнеры и образы. Состояние чужих учебных работ сохраняется; очистка выполняется только для ресурсов этой лабораторной. Порт 9000 / 9443 проверяется до запуска.
-
-```bash
-docker version
-docker ps -a
-docker images
-ss -tuln | grep -E ':(9000|9443)([[:space:]]|$)' || echo 'Порт свободен'
-```
-
-![Проверка окружения и порта](img/stage-preparation.png)
-
-### 2. Загрузка образа и создание контейнера
-
-Команда запускает сервис с именем контейнера и портом из этой работы. После неё проверяются контейнер и загруженный образ:
-
-```bash
-docker pull portainer/portainer-ce:latest
-docker run -d --name portainer -p 9000:9000 -p 9443:9443 -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer-ce:latest --no-setup-token
-docker ps
-docker images
-```
-
-![Загрузка образа и запуск контейнера](img/stage-launch.png)
-
-### 3. Проверка приложения и команды внутри контейнера
-
-Выполните проверочные команды, относящиеся к этой работе:
-
-```bash
-docker ps --filter name=portainer; docker volume ls; curl -I http://localhost:9000
-```
-
-Дополнительная проверка состояния и журнала:
-
-```bash
-docker stats --no-stream portainer; docker logs --tail 20 portainer; docker inspect portainer --format "{{.State.Status}}"
-```
-
-![Проверка приложения и команд](img/stage-work.png)
-
-### 4. Остановка и удаление
-
-Остановите интерактивную программу или удалите созданный контейнер. Для контейнеров с --rm Docker выполняет удаление автоматически при выходе.
-
-```bash
-docker rm -f portainer
-docker ps -a
-```
-
-Именованный том `portainer_data` после удаления контейнера сохраняется; удаляйте его отдельно только если настройки больше не нужны.
-
-![Завершение лабораторной](img/stage-cleanup.png)
+Развернул веб-панель Portainer CE в Docker с доступом к `docker.sock` и постоянным томом `portainer_data`, инициализировал администратора и проверил мониторинг локальных контейнеров, образов и томов через браузерный интерфейс.

@@ -1,141 +1,81 @@
-# Лабораторная работа: cAdvisor в Docker
+# Лабораторная работа: мониторинг Docker-контейнеров с cAdvisor
 
 **Выполнил:** Тимур
 
-**Цель работы:** выполнить лабораторную работу с контейнером cAdvisor в Docker.
+**Цель работы:** запустить систему мониторинга контейнеров **cAdvisor** (Container Advisor), диагностировать по логам причину отсутствия метрик в устаревшем образе `lagoudocker/cadvisor:v0.37.0` на ядре с cgroup v2 и запустить актуальный образ `gcr.io/cadvisor/cadvisor:v0.52.1` с рабочими графиками нагрузки в браузере.
 
 ---
 
-## Подготовка окружения
+## 1. Запуск образа из задания (`v0.37.0`)
 
-Сначала убедитесь, что Docker доступен, проверьте список контейнеров и образов. Перед запуском проверьте, что порт выбранной работы свободен. Не удаляйте контейнеры и тома других лабораторных работ.
+Проверил порт `8082` и запустил контейнер `lagoudocker/cadvisor:v0.37.0` с монтированием системных директорий только для чтения (`:ro`):
 
-```bash
-docker version
-docker ps -a
-docker images
+```shell
+netstat -aon | grep ":8082 " || echo "Порт 8082 свободен"
+docker run -d \
+  --volume=//:/rootfs:ro \
+  --volume=//var/run:/var/run:ro \
+  --volume=//sys:/sys:ro \
+  --volume=//var/lib/docker/:/var/lib/docker:ro \
+  --publish=8082:8080 \
+  --name=cadvisor \
+  --privileged \
+  lagoudocker/cadvisor:v0.37.0
+sleep 3 && docker ps --filter name=cadvisor
 ```
 
-Для проверки портов в Linux/WSL используйте `ss -ltn`; в PowerShell — `Get-NetTCPConnection`.
+![Запуск cAdvisor v0.37.0](img/01-run-v037.png)
 
+Открыл `http://localhost:8082/containers/` в браузере: веб-интерфейс открывается, но шкалы нагрузки в разделе **Usage** пустые:
 
-Порт `8082` уже занят HTTP-сервером, поэтому cAdvisor запущен на свободном порту `8083`:
+![Интерфейс cAdvisor v0.37.0 без метрик cgroup v2](img/02-web-v037.png)
 
-```bash
-docker run -d --name cadvisor -p 8083:8080 --privileged -v /:/rootfs:ro -v /var/run:/var/run:ro -v /sys:/sys:ro -v /var/lib/docker:/var/lib/docker:ro -v /dev/disk:/dev/disk:ro --device=/dev/kmsg lagoudocker/cadvisor:v0.37.0
+## 2. Диагностика проблемы через `docker logs`
+
+Проверил лог контейнера: ошибка `Cannot detect current cgroup on cgroup v2` показывает, что старая версия `v0.37.0` (2020 год) не поддерживает иерархию cgroup v2 современного ядра WSL2. Остановил и удалил старый контейнер:
+
+```shell
+docker logs cadvisor 2>&1 | head -n 10
+docker stop cadvisor && docker rm cadvisor
 ```
 
-Проверка: контейнер запущен, веб-интерфейс доступен по адресу [http://localhost:8083](http://localhost:8083).
+![Ошибка cgroup v2 в логах cAdvisor v0.37.0](img/03-logs-v037.png)
 
-![Запуск cAdvisor](img/command-output.png)
+## 3. Запуск актуальной версии cAdvisor (`v0.52.1`)
 
+Запустил актуальный официальный образ `gcr.io/cadvisor/cadvisor:v0.52.1`, поддерживающий cgroup v2:
 
+```shell
+docker run -d \
+  --volume=//:/rootfs:ro \
+  --volume=//var/run:/var/run:ro \
+  --volume=//sys:/sys:ro \
+  --volume=//var/lib/docker/:/var/lib/docker:ro \
+  --publish=8082:8080 \
+  --name=cadvisor \
+  --privileged \
+  gcr.io/cadvisor/cadvisor:v0.52.1
+sleep 4 && docker ps --filter name=cadvisor
+```
 
+![Запуск актуального образа cAdvisor v0.52.1](img/04-run-modern.png)
 
+Обновил `http://localhost:8082/containers/` в браузере — в актуальной версии отображаются живые графики загрузки CPU и использования памяти:
 
+![Живые графики CPU и памяти в cAdvisor v0.52.1](img/05-web-modern-charts.png)
 
+## 4. Завершение работы
 
-![Проверка Docker перед запуском](img/command-output.png)
+Проверил статистику контейнера `cadvisor` и удалил его после завершения лабораторной работы:
 
-## Проверка мониторинга
-```bash
-docker ps --filter name=cadvisor
-docker logs --tail 30 cadvisor
+```shell
 docker stats --no-stream cadvisor
-```
-Веб-интерфейс отвечает на порту хоста `8083`. У старого образа список контейнеров может отображаться без метрик из-за cgroups v2; ниже приведена проверка журнала и новая версия.
-![Состояние cAdvisor](img/command-output.png)
-
-Образ `lagoudocker/cadvisor:v0.37.0` старый. На системах с cgroups v2 веб-страница может открыться, но метрики не появиться. Проверьте журнал:
-
-```bash
-docker logs cadvisor 2>&1 | grep -i cgroup
-```
-
-Если журнал указывает на проблему cgroup, используйте более новую сборку. Для нагрузки запустите тестовый Nginx без публикации host-порта:
-
-```bash
-docker rm -f cadvisor test-nginx
-docker run -d --name test-nginx nginx:latest
-docker run -d --name cadvisor -p 8083:8080 --privileged -v /:/rootfs:ro -v /var/run:/var/run:ro -v /sys:/sys:ro -v /var/lib/docker:/var/lib/docker:ro -v /dev/disk:/dev/disk:ro --device=/dev/kmsg gcr.io/cadvisor/cadvisor:v0.55.1
-docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'
-docker logs cadvisor 2>&1 | grep -E 'Version:|Starting cAdvisor|container factory'
-```
-
-Откройте [http://localhost:8083](http://localhost:8083) и проверьте, появились ли контейнеры. На Docker Desktop cAdvisor может не получить доступ к внутреннему сокету containerd, даже если его веб-интерфейс работает.
-
-![Проверка обновлённого cAdvisor и тестового контейнера](img/stage-cadvisor-modern.png)
-
-## Проверка состояния и завершение работы
-
-Проверьте состояние контейнера и последние сообщения журнала:
-
-```bash
+docker stop cadvisor && docker rm cadvisor
 docker ps -a --filter name=cadvisor
-docker logs --tail 20 cadvisor
 ```
 
-Чтобы остановить и удалить контейнер после работы:
+![Удаление контейнера cAdvisor](img/06-cleanup.png)
 
-```bash
-docker rm -f cadvisor test-nginx
-```
+## Вывод
 
-Именованные тома удаляйте отдельно только если данные больше не нужны. Для временных контейнеров, запущенных с --rm, ручное удаление не требуется.
-
-## Полный ход работы по этапам
-
-### 1. Проверка Docker и окружения
-
-Перед началом сверяются версия Docker, уже существующие контейнеры и образы. Состояние чужих учебных работ сохраняется; очистка выполняется только для ресурсов этой лабораторной. Перед запуском проверяются порты: 8083.
-
-```bash
-docker version
-docker ps -a
-docker images
-ss -tuln | grep -E ':(8083)([[:space:]]|$)' || echo 'Порт свободен'
-```
-
-![Проверка окружения и порта](img/stage-preparation.png)
-
-### 2. Загрузка образа и создание контейнера
-
-Команда запускает сервис с именем контейнера и портом из этой работы. После неё проверяются контейнер и загруженный образ:
-
-```bash
-docker pull lagoudocker/cadvisor:v0.37.0
-docker run -d --name cadvisor -p 8083:8080 --privileged -v /:/rootfs:ro -v /var/run:/var/run:ro -v /sys:/sys:ro -v /var/lib/docker:/var/lib/docker:ro -v /dev/disk:/dev/disk:ro --device=/dev/kmsg lagoudocker/cadvisor:v0.37.0
-docker ps
-docker images
-```
-
-![Загрузка образа и запуск контейнера](img/stage-launch.png)
-
-### 3. Проверка приложения и команды внутри контейнера
-
-Выполните проверочные команды, относящиеся к этой работе:
-
-```bash
-docker ps --filter name=cadvisor; curl -I http://localhost:8083
-```
-
-Дополнительная проверка состояния и журнала:
-
-```bash
-docker stats --no-stream cadvisor
-docker logs --tail 10 cadvisor
-docker inspect cadvisor --format '{{.State.Status}} {{json .NetworkSettings.Ports}}'
-```
-
-![Проверка приложения и команд](img/stage-work.png)
-
-### 4. Остановка и удаление
-
-Остановите интерактивную программу или удалите созданный контейнер. Для контейнеров с --rm Docker выполняет удаление автоматически при выходе.
-
-```bash
-docker rm -f cadvisor test-nginx
-docker ps -a
-```
-
-![Завершение лабораторной](img/stage-cleanup.png)
+Запустил cAdvisor и продиагностировал через `docker logs` несовместимость старого образа `v0.37.0` с современной подсистемой ядра `cgroup v2`. Замена образа на актуальный `gcr.io/cadvisor/cadvisor:v0.52.1` восстановила сбор и отображение графиков загрузки процессора и памяти в веб-интерфейсе.
