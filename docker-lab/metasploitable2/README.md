@@ -2,147 +2,67 @@
 
 **Выполнил:** Тимур
 
-**Цель работы:** выполнить лабораторную работу с контейнером Metasploitable2 в Docker.
+**Цель работы:** запустить учебную уязвимую систему **Metasploitable2** (`tleemcjr/metasploitable2`) в изолированном контейнере с привязкой веб-порта строго к `127.0.0.1`, изучить запущенные внутри сетевые службы и проверить учебный веб-интерфейс.
 
-> Metasploitable2 специально уязвима. Веб-порт публикуется только на `127.0.0.1`; не открывайте контейнер в локальную сеть или интернет.
+> **Безопасность:** Metasploitable2 намеренно содержит уязвимые сервисы. Чтобы исключить доступ из внешней или локальной сети, порт `80` опубликован только на локальный интерфейс `127.0.0.1:8086`.
 
 ---
 
-## Подготовка окружения
+## 1. Проверка порта и образа
 
-Сначала убедитесь, что Docker доступен, проверьте список контейнеров и образов. Перед запуском проверьте, что порт выбранной работы свободен. Не удаляйте контейнеры и тома других лабораторных работ.
+Проверил, что порт `8086` свободен, и убедился в наличии образа `tleemcjr/metasploitable2`:
 
-```bash
-docker version
-docker ps -a
-docker images
-ss -tuln | grep -E ':(8086)([[:space:]]|$)' || echo 'Порт 8086 свободен'
+```shell
+netstat -aon | grep ":8086 " || echo "Порт 8086 свободен"
+docker images tleemcjr/metasploitable2
 ```
 
-Для проверки портов в Linux/WSL используйте `ss -ltn`; в PowerShell — `Get-NetTCPConnection`.
+![Проверка порта 8086 и образа Metasploitable2](img/01-image-port.png)
 
+## 2. Запуск контейнера и инициализация сервисов
 
-```bash
-docker pull tleemcjr/metasploitable2
-docker run --rm tleemcjr/metasploitable2 sh -c 'echo metasploitable2-ready; uname -a'
+Запустил контейнер `metasploitable2-web` в режиме `-dit` с выполнением `/bin/services.sh && bash` и публикацией порта только на `127.0.0.1:8086:80`:
+
+```shell
+docker run -dit --name metasploitable2-web \
+  -p 127.0.0.1:8086:80 \
+  tleemcjr/metasploitable2:latest sh -c "/bin/services.sh && bash"
+docker logs metasploitable2-web | tail -n 22
 ```
 
-Результат: образ загружен, контейнер запущен, shell-команда вернула `metasploitable2-ready`.
+![Лог запуска сервисов Metasploitable2](img/02-services-start.png)
 
-![Вывод Metasploitable2](img/command-output.png)
+## 3. Исследование системы и открытых портов изнутри
 
+Зашёл внутрь контейнера (внутри Ubuntu 8.04 Hardy), проверил открытые сетевые порты через `netstat -tlnp` и список учебных веб-приложений в `/var/www` (DVWA, Mutillidae, phpMyAdmin, TWiki):
 
-
-
-
-
-
-![Проверка Docker перед запуском](img/command-output.png)
-
-## Запуск сервисов уязвимой учебной системы
-```bash
-docker run --name metasploitable2 -it tleemcjr/metasploitable2:latest sh -c "/bin/services.sh && bash"
-```
-В открывшейся оболочке контейнера проверьте систему и слушающие порты:
-
-```bash
-whoami
-cat /etc/lsb-release
-uname -a
+```shell
+docker exec -it metasploitable2-web bash
+whoami && cat /etc/lsb-release && uname -a
 netstat -tlnp
 ls /var/www
 ```
 
-Для фоновой проверки веб-страницы после выхода из интерактивного контейнера используйте отдельный экземпляр, привязанный только к loopback:
+![Информация о системе, открытые порты и /var/www](img/03-inside-services.png)
 
-```bash
-exit
-ss -tuln | grep ':8086' || echo 'Порт 8086 не прослушивается'
-docker run -dit --name metasploitable2-web -p 127.0.0.1:8086:80 tleemcjr/metasploitable2:latest sh -c "/bin/services.sh && bash"
-docker ps -a
-```
+## 4. Проверка веб-интерфейса в браузере
 
-Откройте [http://localhost:8086](http://localhost:8086). Проверки ресурсов и логов:
+Открыл `http://localhost:8086/` в браузере — отображается стартовая страница Metasploitable2 со ссылками на учебные приложения:
 
-```bash
+![Стартовая страница Metasploitable2 в браузере](img/04-web-metasploitable.png)
+
+## 5. Мониторинг и удаление контейнера
+
+Проверил потребление ресурсов контейнера через `docker stats --no-stream`, затем сразу остановил и удалил уязвимый контейнер:
+
+```shell
 docker stats --no-stream metasploitable2-web
-docker logs --tail 25 metasploitable2-web
+docker stop metasploitable2-web && docker rm metasploitable2-web
+docker ps -a --filter name=metasploitable2
 ```
 
-![Веб-интерфейс и сервисы Metasploitable2](img/stage-web-access.png)
+![docker stats и удаление контейнера Metasploitable2](img/05-stats-cleanup.png)
 
-Используйте образ только в изолированной учебной среде.
-![Проверка Metasploitable2](img/command-output.png)
+## Вывод
 
-## Завершение работы
-
-После выхода из shell удалите контейнер, если он остался:
-
-```bash
-docker rm -f metasploitable2
-```
-
-Используйте образ только в изолированной учебной среде.
-
-## Полный ход работы по этапам
-
-### 1. Проверка Docker и окружения
-
-Перед началом сверяются версия Docker, уже существующие контейнеры и образы. Состояние чужих учебных работ сохраняется; очистка выполняется только для ресурсов этой лабораторной. Порт веб-проверки `8086` проверяется до запуска.
-
-```bash
-docker version
-docker ps -a
-docker images
-ss -tuln | grep -E ':(8086)([[:space:]]|$)' || echo 'Порт 8086 свободен'
-```
-
-![Проверка окружения и порта](img/stage-preparation.png)
-
-### 2. Загрузка образа и создание контейнера
-
-Команда запускает сервис с именем контейнера и портом из этой работы. После неё проверяются контейнер и загруженный образ:
-
-```bash
-docker pull tleemcjr/metasploitable2:latest
-docker run --name metasploitable2 -it tleemcjr/metasploitable2:latest sh -c "/bin/services.sh && bash"
-docker ps
-docker images
-```
-
-![Загрузка образа и запуск контейнера](img/stage-launch.png)
-
-### 3. Проверка приложения и команды внутри контейнера
-
-Из второго терминала, пока интерактивная оболочка работает, можно проверить контейнер:
-
-```bash
-docker ps --filter name=metasploitable2-web
-curl -I http://127.0.0.1:8086
-docker exec metasploitable2-web sh -c 'whoami; cat /etc/lsb-release; netstat -tlnp; ls /var/www'
-```
-
-Дополнительная проверка состояния и журнала:
-
-```bash
-docker stats --no-stream metasploitable2-web
-docker logs --tail 20 metasploitable2-web
-docker inspect metasploitable2-web --format '{{.State.Status}}'
-```
-
-![Проверка приложения и команд](img/stage-work.png)
-
-### 4. Остановка и удаление
-
-Выйдите из shell Metasploitable2, затем на хосте удалите именованный контейнер и проверьте список:
-
-```bash
-exit
-```
-
-```bash
-docker rm -f metasploitable2 metasploitable2-web
-docker ps -a
-```
-
-![Завершение лабораторной](img/stage-cleanup.png)
+Запустил учебный стенд Metasploitable2 в Docker, проследил старт внутренних служб (`/bin/services.sh`), проверил список прослушиваемых портов и открыл веб-интерфейс на изолированном локальном адресе `127.0.0.1:8086`, после чего полностью остановил и удалил контейнер.

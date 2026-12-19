@@ -1,124 +1,67 @@
-# Лабораторная работа: MongoDB в Docker
+# Лабораторная работа: MongoDB (NoSQL) в Docker
 
 **Выполнил:** Тимур
 
-**Цель работы:** выполнить лабораторную работу с контейнером MongoDB в Docker.
+**Цель работы:** запустить документно-ориентированную СУБД **MongoDB** (`mongo:latest`) в Docker, подключиться через интерактивную оболочку `mongosh` и выполнить CRUD-операции (создание, чтение с фильтрацией, обновление и удаление документов).
 
 ---
 
-## Подготовка окружения
+## 1. Проверка порта и запуск MongoDB
 
-Сначала убедитесь, что Docker доступен, проверьте список контейнеров и образов. Перед запуском проверьте, что порт выбранной работы свободен. Не удаляйте контейнеры и тома других лабораторных работ.
+Проверил, что порт `27017` свободен, и запустил контейнер `my-mongo`:
 
-```bash
-docker version
-docker ps -a
-docker images
-```
-
-Для проверки портов в Linux/WSL используйте `ss -ltn`; в PowerShell — `Get-NetTCPConnection`.
-
-
-```bash
+```shell
+netstat -aon | grep ":27017 " || echo "Порт 27017 свободен"
 docker run -d --name my-mongo -p 27017:27017 mongo:latest
-docker exec my-mongo mongosh
+docker ps --filter name=my-mongo
+docker images mongo
 ```
 
-Проверены создание базы `myapp`, коллекции `users`, вставка, поиск, фильтрация и обновление документа. После обновления возраст документа `Timur` равен `21`.
+![Запуск контейнера MongoDB](img/01-docker-run.png)
 
-![Вывод MongoDB](img/command-output.png)
+## 2. Подключение в `mongosh` и добавление первого документа
 
-![Результат добавления и обновления документа](img/stage-crud-results.png)
+Подключился к базе `myapp` через `mongosh`, проверил версию сервера и вставил первый документ в коллекцию `users` (база и коллекция создаются автоматически при первой вставке):
 
+```shell
+docker exec -it my-mongo mongosh myapp --quiet
+```
 
-
-
-
-
-
-![Проверка Docker перед запуском](img/command-output.png)
-
-## CRUD-проверка MongoDB
 ```javascript
-show dbs
-use myapp
-db.users.insertOne({ name: "Timur", age: 20 })
+db.version()
+db.users.insertOne({ name: "Тимур", age: 21, city: "Москва" })
 db.users.find()
-db.users.updateOne({ name: "Timur" }, { $set: { age: 21 } })
-db.users.find({ age: { $gt: 18 } })
-show collections
+```
+
+![Вставка первого документа в mongosh](img/02-mongosh-insert.png)
+
+## 3. Фильтрация, изменение и удаление документов (CRUD)
+
+Добавил ещё два документа через `insertMany`, выполнил поиск с условием `$gt` и проекцией полей, обновил возраст через `updateOne` (`$set`), удалил документ через `deleteOne` и проверил итоговое количество записей:
+
+```javascript
+db.users.insertMany([{ name: "Анна", age: 23, city: "Казань" }, { name: "Иван", age: 29, city: "Москва" }])
+db.users.find({ age: { $gt: 22 } }, { _id: 0, name: 1, age: 1, city: 1 })
+db.users.updateOne({ name: "Тимур" }, { $set: { age: 22 } })
+db.users.deleteOne({ name: "Иван" })
+db.users.countDocuments()
 exit
 ```
-![Вывод MongoDB](img/command-output.png)
 
-## Проверка состояния и завершение работы
+![CRUD-операции с коллекцией users в mongosh](img/03-mongosh-crud.png)
 
-Проверьте состояние контейнера и последние сообщения журнала:
+## 4. Мониторинг, файлы хранилища WiredTiger и очистка
 
-```bash
-docker ps -a --filter name=my-mongo
-docker logs --tail 20 my-mongo
+Посмотрел статистику контейнера, проверил версию `mongod` и файлы движка хранения WiredTiger в `/data/db`, затем остановил и удалил контейнер вместе с анонимными томами:
+
+```shell
+docker stats --no-stream my-mongo
+docker exec my-mongo bash -c "mongod --version | head -n 1 && ls /data/db | head -n 8"
+docker stop my-mongo && docker rm -v my-mongo
 ```
 
-Чтобы остановить и удалить контейнер после работы:
+![docker stats, файлы WiredTiger и удаление контейнера](img/04-stats-cleanup.png)
 
-```bash
-docker rm -f my-mongo
-```
+## Вывод
 
-Именованные тома удаляйте отдельно только если данные больше не нужны. Для временных контейнеров, запущенных с --rm, ручное удаление не требуется.
-
-## Полный ход работы по этапам
-
-### 1. Проверка Docker и окружения
-
-Перед началом сверяются версия Docker, уже существующие контейнеры и образы. Состояние чужих учебных работ сохраняется; очистка выполняется только для ресурсов этой лабораторной. Перед запуском проверяются порты: 27017.
-
-```bash
-docker version
-docker ps -a
-docker images
-ss -tuln | grep -E ':(27017)([[:space:]]|$)' || echo 'Порт свободен'
-```
-
-![Проверка окружения и порта](img/stage-preparation.png)
-
-### 2. Загрузка образа и создание контейнера
-
-Команда запускает сервис с именем контейнера и портом из этой работы. После неё проверяются контейнер и загруженный образ:
-
-```bash
-docker pull mongo:latest
-docker run -d --name my-mongo -p 27017:27017 mongo:latest
-docker ps
-docker images
-```
-
-![Загрузка образа и запуск контейнера](img/stage-launch.png)
-
-### 3. Проверка приложения и команды внутри контейнера
-
-Выполните проверочные команды, относящиеся к этой работе:
-
-```bash
-docker exec my-mongo mongosh --quiet --eval "db.version()"; docker ps --filter name=my-mongo
-```
-
-Дополнительная проверка состояния и журнала:
-
-```bash
-docker stats --no-stream my-mongo; docker logs --tail 10 my-mongo; docker exec my-mongo mongosh --quiet --eval "show dbs"
-```
-
-![Проверка приложения и команд](img/stage-work.png)
-
-### 4. Остановка и удаление
-
-Остановите интерактивную программу или удалите созданный контейнер. Для контейнеров с --rm Docker выполняет удаление автоматически при выходе.
-
-```bash
-docker rm -f my-mongo
-docker ps -a
-```
-
-![Завершение лабораторной](img/stage-cleanup.png)
+Запустил документную СУБД MongoDB в Docker, освоил работу в оболочке `mongosh` и выполнил полный цикл CRUD-операций над документами коллекции `users` с использованием операторов фильтрации и проекции.

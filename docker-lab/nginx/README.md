@@ -1,221 +1,127 @@
-### [Вернуться на Главную](/README.md)
-
-# Лабораторная работа: Nginx в Docker
+# Лабораторная работа: готовый образ Nginx в Docker
 
 **Выполнил:** Тимур
 
-**Цель работы:** выполнить лабораторную работу с контейнером Nginx в Docker.
+**Цель работы:** запустить веб-сервер Nginx из официального образа Docker Hub, научиться управлять контейнером, зайти внутрь контейнера и заменить стартовую страницу `index.html` на свою русскоязычную страницу.
 
 ---
 
-## Подготовка окружения
+## 1. Проверка Docker и поиск образа
 
-Сначала убедитесь, что Docker доступен, проверьте список контейнеров и образов. Перед запуском проверьте, что порт выбранной работы свободен. Не удаляйте контейнеры и тома других лабораторных работ.
+Проверил установленную версию клиента и сервера Docker:
 
-```bash
-docker version
-docker ps -a
-docker images
-```
-
-Для проверки портов в Linux/WSL используйте `ss -ltn`; в PowerShell — `Get-NetTCPConnection`.
-
-
-![Проверка Docker перед запуском](img/command-output.png)
-
-## 1. Проверка Docker
-
-Проверил установленную версию Docker:
-
-```powershell
+```shell
 docker version
 ```
 
-![Версия Docker](img/docker_version.png)
+![Версия Docker](img/01-docker-version.png)
 
+Проверил, что порты `80` и `81` свободны, и нашёл официальный образ `nginx` в Docker Hub:
 
-
-## 2. Подготовка
-
-Перед запуском проверил список контейнеров. Другие лабораторные работы не затрагивал; если контейнер `my-nginx` остался от предыдущего запуска, удалять нужно только его:
-
-```powershell
-docker ps -a
-# Нельзя массово останавливать чужие учебные контейнеры.
-# docker rm -f my-nginx  # выполните только при наличии старого контейнера этой работы
-docker ps -a
-docker images
+```shell
+netstat -aon | grep -E ":80 |:81 " || echo "Порты 80 и 81 свободны"
+docker search --limit 8 nginx
 ```
 
-![Очистка Docker](img/cleanup.png)
+![Поиск образа nginx](img/02-search-nginx.png)
 
+## 2. Запуск контейнера Nginx
 
+Создал и запустил контейнер `my-nginx` в фоновом режиме с пробросом порта `80:80`, затем проверил состояние контейнера и образ:
 
-## 3. Запуск Nginx
-
-Загрузил и запустил контейнер Nginx с пробросом порта 80:
-
-```bash
+```shell
 docker run -d --name my-nginx -p 80:80 nginx
+docker ps --filter name=my-nginx
+docker images nginx
 ```
 
-![Запуск контейнера Nginx](img/nginx_run.png)
+![Запуск контейнера Nginx](img/03-docker-run.png)
 
-Открыл `http://localhost/` в браузере. Стандартная страница Nginx отображается.
+Проверил ответ веб-сервера через `curl`:
 
-![Страница Nginx в браузере](img/nginx_browser.png)
+```shell
+curl -s http://localhost/
+```
 
+![Ответ Nginx через curl](img/04-curl-default.png)
 
+Открыл `http://localhost/` в браузере — отображается стандартная приветственная страница Nginx:
+
+![Стандартная страница Nginx в браузере](img/05-web-default.png)
+
+## 3. Второй контейнер из того же образа и мониторинг
+
+Из одного образа запустил второй независимый контейнер `nginx-my` на порту `81`:
+
+```shell
+docker run -d --name nginx-my -p 81:80 nginx
+docker ps --filter name=nginx
+```
+
+![Два контейнера Nginx](img/06-second-container.png)
+
+Проверил работу второго контейнера в браузере по адресу `http://localhost:81/`:
+
+![Второй контейнер Nginx на порту 81](img/07-web-port81.png)
+
+Остановил и удалил второй контейнер, затем посмотрел статистику ресурсов и журнал `my-nginx`:
+
+```shell
+docker stop nginx-my && docker rm nginx-my
+docker stats --no-stream my-nginx
+docker logs --tail 8 my-nginx
+```
+
+![Удаление второго контейнера, docker stats и логи](img/08-stop-second.png)
 
 ## 4. Работа внутри контейнера
 
-Для входа в контейнер использовал команду:
+Зашёл внутрь работающего контейнера `my-nginx` и проверил версию ядра и дистрибутива (Debian 13 trixie):
 
-```bash
-docker exec -it my-nginx /bin/bash
+```shell
+docker exec -it my-nginx bash
+uname -a
+cat /etc/os-release
 ```
 
-В контейнере установил и запустил `fastfetch` для просмотра информации о системе:
+![Информация об ОС внутри контейнера](img/09-inside-os.png)
 
-```bash
-apt update
-apt install -y fastfetch
+Установил `fastfetch` и `nano` через `apt-get` и вывел сводку о системе внутри контейнера:
+
+```shell
+apt-get update && apt-get install -y fastfetch nano
 fastfetch
 ```
 
-![fastfetch в контейнере Nginx](img/nginx_fastfetch.png)
+![Установка и запуск fastfetch в контейнере Nginx](img/10-apt-fastfetch.png)
 
+## 5. Замена стартовой страницы `index.html`
 
+Подготовил собственную русскоязычную страницу [index.html](index.html) с кодировкой UTF-8 и стилями, скопировал её в `/usr/share/nginx/html/index.html` внутри контейнера и проверил содержимое файла:
 
-## 5. Изменение стартовой страницы
-
-Открыл файл стартовой страницы Nginx для редактирования:
-
-```bash
-nano /usr/share/nginx/html/index.html
-```
-
-Подготовленный файл [index.html](index.html) копируется из папки работы в контейнер, после чего ответ проверяется через `curl`:
-
-```bash
+```shell
 docker cp index.html my-nginx:/usr/share/nginx/html/index.html
-curl http://localhost/
+docker exec my-nginx head -n 12 /usr/share/nginx/html/index.html
+docker exec my-nginx grep -n "Тимур" /usr/share/nginx/html/index.html
 ```
 
-![Редактирование index.html](img/index_edit.png)
+![Проверка обновлённого index.html](img/11-edit-index.png)
 
+Обновил `http://localhost/` в браузере — сервер сразу отдаёт новую страницу без перезапуска контейнера:
 
+![Своя стартовая страница Nginx в браузере](img/12-web-custom.png)
 
-## 6.Редактирование страницы Nginx
+## 6. Завершение работы
 
-Главная часть работы. Стартовая страница лежит в контейнере по пути /usr/share/nginx/html/index.html. Я заменил её на свою, на русском языке, с добавлением стилей и своего имени. Готовый файл лежит рядом: index.html.
+Остановил и удалил контейнер `my-nginx` после завершения работы:
 
-![Редактирование index.html](img/nginx_browser.png)
+```shell
+docker stop my-nginx && docker rm my-nginx
+docker ps -a --filter name=my-nginx
+```
 
-
+![Остановка и удаление контейнера](img/13-cleanup.png)
 
 ## Вывод
 
-Проверил Docker, запустил контейнер Nginx, открыл его стандартную страницу в браузере, вошёл внутрь контейнера, установил `fastfetch` и открыл `index.html` для изменения стартовой страницы.
-
-Для сравнения можно запустить второй контейнер из того же образа на порту `81`:
-
-```bash
-ss -tuln | grep ':81' || echo 'Порт 81 не прослушивается'
-docker run -d --name nginx-second -p 81:80 nginx
-curl -I http://localhost:81/
-docker stop nginx-second
-docker rm nginx-second
-```
-
-Основной контейнер можно остановить и снова запустить, сохранив его конфигурацию:
-
-```bash
-docker stop my-nginx
-docker start my-nginx
-docker ps --filter name=my-nginx
-docker stats --no-stream my-nginx
-docker logs --tail 20 my-nginx
-```
-
-![Второй контейнер, перезапуск, нагрузка и логи](img/stage-container-management.png)
-
-
-
-![Скриншот вывода команд](img/command-output.png)
-
-## Проверка состояния и завершение работы
-
-Проверьте состояние контейнера и последние сообщения журнала:
-
-```bash
-docker ps -a --filter name=my-nginx
-docker logs --tail 20 my-nginx
-```
-
-Чтобы остановить и удалить контейнер после работы:
-
-```bash
-docker rm -f my-nginx
-```
-
-Именованные тома удаляйте отдельно только если данные больше не нужны. Для временных контейнеров, запущенных с --rm, ручное удаление не требуется.
-
-## Полный ход работы по этапам
-
-### 1. Проверка Docker и окружения
-
-Перед началом сверяются версия Docker, уже существующие контейнеры и образы. Состояние чужих учебных работ сохраняется; очистка выполняется только для ресурсов этой лабораторной. Порт 80 проверяется до запуска.
-
-```bash
-docker version
-docker ps -a
-docker images
-ss -tuln | grep -E ':(80|81)([[:space:]]|$)' || echo 'Порт свободен'
-```
-
-![Проверка окружения и порта](img/stage-preparation.png)
-
-### 2. Загрузка образа и создание контейнера
-
-Команда запускает сервис с именем контейнера и портом из этой работы. После неё проверяются контейнер и загруженный образ:
-
-```bash
-docker pull nginx:latest
-docker run -d --name my-nginx -p 80:80 nginx
-docker ps
-docker images
-```
-
-![Загрузка образа и запуск контейнера](img/stage-launch.png)
-
-### 3. Проверка приложения и команды внутри контейнера
-
-Выполните проверочные команды, относящиеся к этой работе:
-
-```bash
-docker cp index.html my-nginx:/usr/share/nginx/html/index.html
-docker ps --filter name=my-nginx
-curl -I http://localhost
-```
-
-Дополнительная проверка состояния и журнала:
-
-```bash
-docker stats --no-stream my-nginx; docker logs --tail 10 my-nginx; docker exec my-nginx cat /etc/os-release
-```
-
-![Проверка приложения и команд](img/stage-work.png)
-
-### 4. Остановка и удаление
-
-Остановите интерактивную программу или удалите созданный контейнер. Для контейнеров с --rm Docker выполняет удаление автоматически при выходе.
-
-```bash
-docker rm -f my-nginx
-docker ps -a
-```
-
-![Завершение лабораторной](img/stage-cleanup.png)
-
-
+Запустил веб-сервер Nginx из официального образа Docker Hub, проверил его доступность через `curl` и браузер, поднял второй экземпляр на соседнем порту, изучил окружение внутри контейнера с помощью `fastfetch` и заменил стартовую страницу `index.html` на собственную страницу на русском языке.

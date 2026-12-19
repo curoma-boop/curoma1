@@ -1,113 +1,53 @@
-# Лабораторная работа: Python в Docker
+# Лабораторная работа: Python в Docker для запуска скриптов
 
 **Выполнил:** Тимур
 
-**Цель работы:** выполнить лабораторную работу с контейнером Python в Docker.
+**Цель работы:** запустить локальные Python-скрипты внутри контейнера `python:alpine` с монтированием рабочей папки через `-v` без установки Python на хост-систему, а также поработать в интерактивной консоли Python (REPL).
 
 ---
 
-## Подготовка окружения
+## 1. Подготовка скриптов на хосте
 
-Сначала убедитесь, что Docker доступен, проверьте список контейнеров и образов. Проверка порта не требуется: контейнер запускает скрипт и не публикует порт хоста. Не удаляйте контейнеры и тома других лабораторных работ.
+В папке работы подготовлены два файла: [script.py](script.py) и [info.py](info.py) (выводит версию интерпретатора, ядро, hostname контейнера и сумму чисел от 1 до 100):
 
-```bash
-docker version
-docker ps -a
-docker images
+```shell
+ls -la *.py
+cat script.py && echo "---" && cat info.py
 ```
 
-Для проверки портов в Linux/WSL используйте `ss -ltn`; в PowerShell — `Get-NetTCPConnection`.
+![Исходные файлы Python-скриптов](img/01-project-files.png)
 
+## 2. Запуск скриптов в одноразовом контейнере
 
-```bash
-docker run --rm python:alpine python -c "print('Hello from Python in Docker')"
+Примонтировал текущую директорию в `/app` внутри контейнера `python:alpine` и поочерёдно выполнил оба скрипта с флагом `--rm`:
+
+```shell
+docker run --rm -v "$(pwd)":/app python:alpine python /app/script.py
+docker run --rm -v "$(pwd)":/app python:alpine python /app/info.py
+docker images python
 ```
 
-Результат: `Hello from Python in Docker`.
+![Выполнение script.py и info.py в контейнере](img/02-run-scripts.png)
 
-![Вывод Python](img/command-output.png)
+## 3. Интерактивная консоль Python (REPL)
 
+Запустил интерактивный интерпретатор Python внутри временного контейнера и выполнил вычисления, форматирование строк на русском языке, списковое включение и проверку платформы:
 
-
-
-
-
-
-![Проверка Docker перед запуском](img/command-output.png)
-
-## Запуск Python-скрипта из файла
-```python
-print("Hello from Python in Docker")
-```
-
-Файлы проекта подготовлены рядом с этим README: [script.py](script.py) выводит приветствие, а [info.py](info.py) — версию Python, сведения о платформе и сумму чисел.
-
-Сохраните код как `script.py`, затем запустите в контейнере:
-```bash
-cd python
-docker run --rm -v "${PWD}:/app" python:alpine python /app/script.py
-docker run --rm -v "${PWD}:/app" python:alpine python /app/info.py
+```shell
 docker run -it --rm python:alpine python
 ```
-В интерактивном режиме выполните `print("Hello")`, выход — `exit`.
-![Вывод Python](img/command-output.png)
 
-## Завершение работы
-
-Контейнер запускается с параметром `--rm` и удаляется автоматически после выхода. Для интерактивной сессии завершите программу командой `exit` или нажмите `Ctrl+C` (Doom).
-
-## Полный ход работы по этапам
-
-### 1. Проверка Docker и окружения
-
-Перед началом сверяются версия Docker, уже существующие контейнеры и образы. Состояние чужих учебных работ сохраняется; очистка выполняется только для ресурсов этой лабораторной. Проверка порта не требуется: контейнер запускает скрипт и не публикует порт хоста.
-
-```bash
-docker version
-docker ps -a
-docker images
+```python
+2 ** 100
+name = 'Тимур'
+f'Привет из контейнера Python, {name}!'
+[x * x for x in range(1, 11)]
+import sys, platform; platform.platform()
+exit()
 ```
 
-![Проверка окружения и порта](img/stage-preparation.png)
+![Работа в интерактивной консоли Python REPL](img/03-python-repl.png)
 
-### 2. Загрузка образа и создание контейнера
+## Вывод
 
-Команда запускает сервис с именем контейнера и портом из этой работы. После неё проверяются контейнер и загруженный образ:
-
-```bash
-docker pull python:alpine
-docker run --rm -v "${PWD}:/app" python:alpine python /app/script.py
-docker ps
-docker images
-```
-
-![Загрузка образа и запуск контейнера](img/stage-launch.png)
-
-### 3. Проверка приложения и команды внутри контейнера
-
-Выполните проверочные команды, относящиеся к этой работе:
-
-```bash
-docker run --rm python:alpine python -c "import sys; print(sys.version)"; docker ps -a
-docker run --rm -v "${PWD}:/app" python:alpine python /app/info.py
-```
-
-Дополнительная проверка состояния и журнала:
-
-```bash
-docker run --rm python:alpine python -c "print(sum(range(1, 101)))"
-```
-
-![Проверка приложения и команд](img/stage-work.png)
-
-### 4. Остановка и удаление
-
-Остановите интерактивную программу или удалите созданный контейнер. Для контейнеров с --rm Docker выполняет удаление автоматически при выходе.
-
-```bash
-docker ps -a
-```
-
-В интерактивной консоли Python для выхода выполните `exit()`, затем проверьте список контейнеров на хосте.
-
-![Завершение лабораторной](img/stage-cleanup.png)
+Запустил Python-скрипты с хост-машины в изолированном контейнере `python:alpine` через bind mount `-v` и проверил работу интерактивной консоли REPL. Использование `--rm` позволяет выполнять скрипты в нужной версии Python без установки интерпретатора в систему и без накопления остановленных контейнеров.

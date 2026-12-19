@@ -1,216 +1,58 @@
-### [Вернуться на Главную](/README.md)
-
-# Лабораторная работа: Welcome to Docker
+# Лабораторная работа: базовые команды Docker CLI
 
 **Выполнил:** Тимур
 
-**Цель работы:** запустить готовый образ `docker/welcome-to-docker`, открыть его в браузере, зайти внутрь контейнера и выполнить несколько команд Linux.
+**Цель работы:** изучить основные команды Docker CLI: проверка версии и конфигурации движка, запуск проверочного образа `hello-world`, управление фоновыми контейнерами, просмотр журналов, инспекция метаданных и очистка ресурсов.
 
 ---
 
-## Подготовка окружения
+## 1. Проверка версии и информации о Docker Engine
 
-Сначала убедитесь, что Docker доступен, проверьте список контейнеров и образов. Перед запуском проверьте, что порт выбранной работы свободен. Не удаляйте контейнеры и тома других лабораторных работ.
+Проверил версию клиента Docker и конфигурацию серверной части Docker Desktop:
 
-```bash
-docker version
-docker ps -a
-docker images
+```shell
+docker --version
+docker info | head -n 22
 ```
 
-Для проверки портов в Linux/WSL используйте `ss -ltn`; в PowerShell — `Get-NetTCPConnection`.
+![Версия и сведения о Docker Engine](img/01-version-info.png)
 
+## 2. Тестовый контейнер `hello-world`
 
-![Проверка Docker перед запуском](img/command-output.png)
+Запустил официальный проверочный контейнер `hello-world`, который выводит диагностическое сообщение и завершает работу с кодом `0`:
 
-## 1. Подготовка (чистый лист)
-
-Проверил контейнеры и образы перед запуском. Рабочие контейнеры других лабораторных не удалялись. Команда `docker container prune -f` ниже удаляет все остановленные контейнеры на выбранном Docker-хосте, поэтому её запускают только в одноразовой учебной среде.
-
-```bash
-docker ps -a
-# Нельзя массово останавливать чужие учебные контейнеры.
-# Не используйте docker rm -f $(docker ps -aq): это удалит контейнеры всех работ.
-# docker volume prune -f удалит все неиспользуемые тома; сначала проверьте docker volume ls.
-docker ps -a
-docker images
+```shell
+docker run --name hello-test hello-world
+docker ps -a --filter name=hello-test
 ```
 
-Порт `8088` перед запуском проверяется отдельно ниже.
+![Запуск контейнера hello-world](img/02-hello-world.png)
 
+## 3. Фоновый контейнер, логи и `docker inspect`
 
+Запустил фоновый контейнер `alpine-test`, проверил его статус, прочитал вывод из журнала `docker logs` и получил IP-адрес и состояние контейнера через `docker inspect`:
 
-## 2. Проверка порта 8088
-
-Я работаю на Windows, поэтому использовал `netstat` с `findstr`. Команда ничего не вернула, значит порт свободен:
-
-```powershell
-netstat -aon | findstr :8088
+```shell
+docker run -d --name alpine-test alpine:latest sh -c "echo Docker CLI OK && sleep 60"
+docker ps --filter name=alpine-test
+docker logs alpine-test
+docker inspect -f "ID={{.Id}} IP={{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}} State={{.State.Status}}" alpine-test
 ```
 
+![Работа с фоновым контейнером и docker inspect](img/03-alpine-inspect.png)
 
+## 4. Оценка дискового пространства и удаление контейнеров
 
-## 3. Запуск контейнера
+Проверил занятое образами, контейнерами и томами место через `docker system df`, после чего удалил созданные тестовые контейнеры:
 
-Создал и запустил контейнер из образа `docker/welcome-to-docker`, пробросив порт 8088 хоста на порт 80 контейнера:
-
-```bash
-docker run -d -p 8088:80 --name welcome-to-docker docker/welcome-to-docker
-docker ps
+```shell
+docker system df
+docker rm -f hello-test alpine-test
+docker ps -a --filter name=hello-test --filter name=alpine-test
 ```
 
-![Запуск контейнера: docker ps](img/docker_ps.png)
-
-Открыл [http://localhost:8088](http://localhost:8088) в браузере. Страница приветствия работает:
-
-![Страница в браузере](img/web_welcome.png)
-
-
-
-## 4. Работа внутри контейнера
-
-Зашёл в контейнер. В нём используется Alpine Linux, поэтому оболочка — `sh`, а не `bash`:
-
-```bash
-docker exec -it welcome-to-docker /bin/sh
-```
-
-### Информация об ОС
-
-```bash
-uname -a
-cat /etc/os-release
-```
-
-![uname](img/uname.png)
-
-![os-release](img/os_release.png)
-
-### Диспетчер ресурсов `top`
-
-Внутри контейнера работают процессы Nginx — мастер и воркеры.
-
-```bash
-top
-```
-
-![top](img/top.png)
-
-### Обновление пакетов и установка приложений
-
-```bash
-apk update && apk upgrade
-apk add fastfetch tree
-```
-
-![apk update](img/apk_update.png)
-
-![apk upgrade](img/apk_upgrade.png)
-
-
-### Структура каталогов
-
-```bash
-tree -L 1 /
-```
-
-![tree](img/tree.png)
-
-### `fastfetch`
-
-```bash
-fastfetch
-```
-
-![fastfetch](img/fastfetch.png)
-
-После выполнения команд вышел из контейнера:
-
-```bash
-exit
-```
-
-
+![docker system df и удаление тестовых контейнеров](img/04-df-cleanup.png)
 
 ## Вывод
 
-Запустил готовый образ `docker/welcome-to-docker`, проверил его в браузере и поработал внутри контейнера на Alpine Linux: посмотрел информацию об ОС и процессы, обновил пакеты и установил новые приложения через `apk`.
-
-
-![Скриншот вывода команд](img/command-output.png)
-
-## Проверка состояния и завершение работы
-
-Проверьте состояние контейнера и последние сообщения журнала:
-
-```bash
-docker ps -a --filter name=welcome
-docker logs --tail 20 welcome
-```
-
-Чтобы остановить и удалить контейнер после работы:
-
-```bash
-docker rm -f welcome
-```
-
-Именованные тома удаляйте отдельно только если данные больше не нужны. Для временных контейнеров, запущенных с --rm, ручное удаление не требуется.
-
-## Полный ход работы по этапам
-
-### 1. Проверка Docker и окружения
-
-Перед началом сверяются версия Docker, уже существующие контейнеры и образы. Состояние чужих учебных работ сохраняется; очистка выполняется только для ресурсов этой лабораторной. Перед запуском проверяются порты: 8088.
-
-```bash
-docker version
-docker ps -a
-docker images
-ss -tuln | grep -E ':(8088)([[:space:]]|$)' || echo 'Порт свободен'
-```
-
-![Проверка окружения и порта](img/stage-preparation.png)
-
-### 2. Загрузка образа и создание контейнера
-
-Команда запускает сервис с именем контейнера и портом из этой работы. После неё проверяются контейнер и загруженный образ:
-
-```bash
-docker pull docker/welcome-to-docker
-docker run -d --name welcome-to-docker -p 8088:80 docker/welcome-to-docker
-docker ps
-docker images
-```
-
-![Загрузка образа и запуск контейнера](img/stage-launch.png)
-
-### 3. Проверка приложения и команды внутри контейнера
-
-Выполните проверочные команды, относящиеся к этой работе:
-
-```bash
-docker ps --filter name=welcome-to-docker
-curl -I http://localhost:8088
-```
-
-Дополнительная проверка состояния и журнала:
-
-```bash
-docker exec welcome-to-docker uname -a
-docker exec welcome-to-docker cat /etc/os-release
-docker stats --no-stream welcome-to-docker
-docker logs --tail 10 welcome-to-docker
-```
-
-![Проверка приложения и команд](img/stage-work.png)
-
-### 4. Остановка и удаление
-
-Остановите интерактивную программу или удалите созданный контейнер. Для контейнеров с --rm Docker выполняет удаление автоматически при выходе.
-
-```bash
-docker rm -f welcome-to-docker
-docker ps -a
-```
-
-![Завершение лабораторной](img/stage-cleanup.png)
+Выполнил базовые операции Docker CLI: проверил состояние Docker Engine, запустил одноразовый и фоновый контейнеры, изучил журналы, сетевые настройки через `docker inspect`, сводку использования диска `docker system df` и удалил контейнеры после завершения работы.

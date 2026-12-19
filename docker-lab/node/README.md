@@ -1,121 +1,52 @@
-# Лабораторная работа: Node.js в Docker
+# Лабораторная работа: Node.js в Docker для JavaScript
 
 **Выполнил:** Тимур
 
-**Цель работы:** выполнить лабораторную работу с контейнером Node.js в Docker.
+**Цель работы:** запустить интерактивную консоль **Node.js** (REPL) в контейнере `node:alpine`, выполнить однострочные команды JavaScript через `node -e` и запустить собственный скрипт с хост-машины через примонтированный каталог без установки Node.js в основную ОС.
 
 ---
 
-## Подготовка окружения
+## 1. Интерактивная консоль Node.js REPL
 
-Сначала убедитесь, что Docker доступен, проверьте список контейнеров и образов. Проверка порта не требуется: работа выполняется в терминале без сетевого сервиса. Не удаляйте контейнеры и тома других лабораторных работ.
+Запустил интерактивную оболочку Node.js во временном контейнере с флагом `--rm` и выполнил выражения с массивами, шаблонными строками на русском языке и модулем `os`:
 
-```bash
-docker version
-docker ps -a
-docker images
-```
-
-Для проверки портов в Linux/WSL используйте `ss -ltn`; в PowerShell — `Get-NetTCPConnection`.
-
-
-```bash
-docker run --rm node:alpine node -e "console.log('Hello from Docker!')"
-```
-
-Результат: `Hello from Docker!`.
-
-![Вывод Node.js](img/command-output.png)
-
-
-
-
-
-
-
-![Проверка Docker перед запуском](img/command-output.png)
-
-## Интерактивный Node.js
-```bash
+```shell
 docker run -it --rm node:alpine node
 ```
-В REPL выполните:
+
 ```javascript
-console.log("Hello from Docker!")
+console.log('Hello from Docker!')
+process.version
+const nums = [5, 3, 8, 1]; nums.map(n => n * 2)
+`Привет, Тимур! Контейнер: ${os.hostname()}`
 .exit
 ```
-Однострочный вариант приведён выше.
-![Вывод Node.js](img/command-output.png)
 
-Скрипт [hello.js](hello.js) можно запустить из папки `node`, подключив её в контейнер:
+![Работа в интерактивной консоли Node.js REPL](img/01-node-repl.png)
 
-```bash
-cd node
-docker run --rm -v "${PWD}:/app" node:alpine node /app/hello.js
+## 2. Однострочное выполнение JavaScript (`node -e`)
+
+Выполнил JavaScript-код напрямую одной командой без входа в REPL:
+
+```shell
+docker run --rm node:alpine node -e "console.log('Hello from Node.js one-liner')"
+docker run --rm node:alpine node -e "console.log('Node', process.version, 'on', process.platform, process.arch)"
 ```
 
-## Завершение работы
+![Однострочный запуск кода через node -e](img/02-one-liner.png)
 
-Контейнер запускается с параметром `--rm` и удаляется автоматически после выхода. Для интерактивной сессии завершите программу командой `exit` или нажмите `Ctrl+C` (Doom).
+## 3. Запуск локального скрипта `hello.js`
 
-## Полный ход работы по этапам
+Подготовил скрипт [hello.js](hello.js) в папке работы и запустил его в контейнере, примонтировав текущую директорию в `/app` и задав рабочую папку `-w /app`:
 
-### 1. Проверка Docker и окружения
-
-Перед началом сверяются версия Docker, уже существующие контейнеры и образы. Состояние чужих учебных работ сохраняется; очистка выполняется только для ресурсов этой лабораторной. Проверка порта не требуется: работа выполняется в терминале без сетевого сервиса.
-
-```bash
-docker version
-docker ps -a
-docker images
+```shell
+cat hello.js
+docker run --rm -v "$(pwd)":/app -w /app node:alpine node hello.js
+docker images node
 ```
 
-![Проверка окружения и порта](img/stage-preparation.png)
+![Запуск скрипта hello.js в контейнере Node.js](img/03-run-script.png)
 
-### 2. Загрузка образа и создание контейнера
+## Вывод
 
-Команда запускает сервис с именем контейнера и портом из этой работы. После неё проверяются контейнер и загруженный образ:
-
-```bash
-docker pull node:alpine
-docker run -it --rm node:alpine node
-docker ps
-docker images
-```
-
-![Загрузка образа и запуск контейнера](img/stage-launch.png)
-
-### 3. Проверка приложения и команды внутри контейнера
-
-Выполните проверочные команды, относящиеся к этой работе:
-
-```bash
-docker run --rm node:alpine node -e "console.log('Hello from Docker!'); console.log(process.version)"
-```
-
-Проверка подготовленного файла проекта из контейнера:
-
-```bash
-cd node
-docker run --rm -v "${PWD}:/app" node:alpine node /app/hello.js
-```
-
-Дополнительная проверка состояния и журнала:
-
-```bash
-docker run --rm node:alpine node -e "console.log(\"Hello\")"; docker ps -a
-```
-
-![Проверка приложения и команд](img/stage-work.png)
-
-### 4. Остановка и удаление
-
-Остановите интерактивную программу или удалите созданный контейнер. Для контейнеров с --rm Docker выполняет удаление автоматически при выходе.
-
-```bash
-docker ps -a
-```
-
-Перед этим завершите Node REPL командой `.exit`.
-
-![Завершение лабораторной](img/stage-cleanup.png)
+Запустил Node.js в Docker тремя способами: через интерактивный REPL, через однострочный ключ `-e` и путём монтирования файла `hello.js` с хоста. Флаг `--rm` автоматически удаляет одноразовые контейнеры сразу после завершения скрипта.

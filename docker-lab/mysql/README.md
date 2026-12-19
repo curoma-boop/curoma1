@@ -1,128 +1,77 @@
-# Лабораторная работа: MySQL в Docker
+# Лабораторная работа: база данных MySQL в Docker
 
 **Выполнил:** Тимур
 
-**Цель работы:** выполнить лабораторную работу с контейнером MySQL в Docker.
+**Цель работы:** запустить реляционную СУБД **MySQL 8** (`mysql:8`) в контейнере Docker с инициализацией базы и пользователя через переменные окружения, выполнить SQL-запросы под `root` и прикладным пользователем и проверить сохранность данных после перезапуска контейнера.
 
 ---
 
-## Подготовка окружения
+## 1. Проверка порта и запуск MySQL 8
 
-Сначала убедитесь, что Docker доступен, проверьте список контейнеров и образов. Перед запуском проверьте, что порт выбранной работы свободен. Не удаляйте контейнеры и тома других лабораторных работ.
+Проверил, что порт `3306` свободен, и запустил контейнер `my-mysql`, передав пароли, имя базы `mydb` и пользователя `user` через переменные окружения:
 
-```bash
-docker version
-docker ps -a
-docker images
+```shell
+netstat -aon | grep ":3306 " || echo "Порт 3306 свободен"
+docker run -d --name my-mysql \
+  -p 3306:3306 \
+  -e MYSQL_ROOT_PASSWORD=rootpassword \
+  -e MYSQL_DATABASE=mydb \
+  -e MYSQL_USER=user \
+  -e MYSQL_PASSWORD=password \
+  mysql:8
+docker ps --filter name=my-mysql
+docker images mysql
 ```
 
-Для проверки портов в Linux/WSL используйте `ss -ltn`; в PowerShell — `Get-NetTCPConnection`.
+![Запуск контейнера MySQL 8](img/01-docker-run.png)
 
+## 2. Подключение под администратором `root`
 
-```bash
-docker run -d --name my-mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=rootpassword -e MYSQL_DATABASE=mydb -e MYSQL_USER=user -e MYSQL_PASSWORD=password mysql:8
-docker exec my-mysql mysql -uroot -prootpassword -e "SHOW DATABASES; SELECT VERSION();"
+Подключился к серверу клиентом `mysql` от имени `root`, проверил список созданных баз данных (`mydb` присутствует), версию сервера и учётные записи пользователей:
+
+```shell
+docker exec -it my-mysql mysql -u root -p
 ```
 
-Результат: базы `information_schema`, `mydb`, `mysql`, `performance_schema`, `sys`; версия MySQL `8.4.13`.
-
-![Вывод MySQL](img/command-output.png)
-
-![Результат SQL-запросов к таблице students](img/stage-sql-results.png)
-
-
-
-
-
-
-
-![Проверка Docker перед запуском](img/command-output.png)
-
-## Проверка базы и SQL
 ```sql
 SHOW DATABASES;
-SELECT VERSION();
-USE mydb;
-CREATE TABLE IF NOT EXISTS students (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(50), study_group VARCHAR(10), score INT);
-INSERT INTO students (name, study_group, score) VALUES ('Timur', 'IS-21', 92), ('Anna', 'IS-21', 88), ('Ivan', 'IS-22', 75);
+SELECT version();
+SELECT user, host FROM mysql.user;
+exit
+```
+
+![Проверка баз данных и пользователей под root](img/02-mysql-root.png)
+
+## 3. Создание таблицы и запросы под пользователем `user`
+
+Подключился к базе `mydb` под пользователем `user` с кодировкой `utf8mb4`, создал таблицу `students`, добавил записи и выполнил выборку с агрегацией `COUNT(*)` и `AVG(score)` по учебным группам:
+
+```shell
+docker exec -it my-mysql mysql --default-character-set=utf8mb4 -u user -ppassword mydb
+```
+
+```sql
+CREATE TABLE students (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(50), grp VARCHAR(10), score INT);
+INSERT INTO students (name, grp, score) VALUES ('Тимур', 'IS-21', 95), ('Анна', 'IS-21', 89), ('Иван', 'IS-22', 78);
 SELECT * FROM students;
-SELECT study_group, COUNT(*) AS students, AVG(score) AS average_score FROM students GROUP BY study_group;
+SELECT grp, COUNT(*) AS cnt, AVG(score) AS avg_score FROM students GROUP BY grp;
+exit
 ```
-Проверка состояния контейнера:
-```bash
+
+![Создание таблицы students и агрегирующий запрос](img/03-mysql-table.png)
+
+## 4. Мониторинг, перезапуск и удаление контейнера
+
+Проверил потребление ресурсов через `docker stats`, перезапустил контейнер `docker restart my-mysql` и убедился, что таблица `students` сохранилась в томе данных, после чего удалил контейнер вместе с томом:
+
+```shell
 docker stats --no-stream my-mysql
-docker logs --tail 20 my-mysql
-```
-![Вывод MySQL](img/command-output.png)
-
-## Проверка состояния и завершение работы
-
-Проверьте состояние контейнера и последние сообщения журнала:
-
-```bash
-docker ps -a --filter name=my-mysql
-docker logs --tail 20 my-mysql
+docker restart my-mysql && sleep 8 && docker exec my-mysql mysql -t --default-character-set=utf8mb4 -uuser -ppassword mydb -e "SELECT * FROM students;"
+docker stop my-mysql && docker rm -v my-mysql
 ```
 
-Чтобы остановить и удалить контейнер после работы:
+![Проверка сохранности данных после перезапуска и очистка](img/04-stats-restart-cleanup.png)
 
-```bash
-docker rm -f my-mysql
-```
+## Вывод
 
-Именованные тома удаляйте отдельно только если данные больше не нужны. Для временных контейнеров, запущенных с --rm, ручное удаление не требуется.
-
-## Полный ход работы по этапам
-
-### 1. Проверка Docker и окружения
-
-Перед началом сверяются версия Docker, уже существующие контейнеры и образы. Состояние чужих учебных работ сохраняется; очистка выполняется только для ресурсов этой лабораторной. Перед запуском проверяются порты: 3306.
-
-```bash
-docker version
-docker ps -a
-docker images
-ss -tuln | grep -E ':(3306)([[:space:]]|$)' || echo 'Порт свободен'
-```
-
-![Проверка окружения и порта](img/stage-preparation.png)
-
-### 2. Загрузка образа и создание контейнера
-
-Команда запускает сервис с именем контейнера и портом из этой работы. После неё проверяются контейнер и загруженный образ:
-
-```bash
-docker pull mysql:8
-docker run -d --name my-mysql -p 3306:3306 -e MYSQL_ROOT_PASSWORD=rootpassword -e MYSQL_DATABASE=mydb -e MYSQL_USER=user -e MYSQL_PASSWORD=password mysql:8
-docker ps
-docker images
-```
-
-![Загрузка образа и запуск контейнера](img/stage-launch.png)
-
-### 3. Проверка приложения и команды внутри контейнера
-
-Выполните проверочные команды, относящиеся к этой работе:
-
-```bash
-docker exec my-mysql mysql -uroot -prootpassword -e "SHOW DATABASES; SELECT VERSION();"
-```
-
-Дополнительная проверка состояния и журнала:
-
-```bash
-docker stats --no-stream my-mysql; docker logs --tail 10 my-mysql; docker exec my-mysql mysql -uroot -prootpassword -e "SHOW TABLES FROM mydb;"
-```
-
-![Проверка приложения и команд](img/stage-work.png)
-
-### 4. Остановка и удаление
-
-Остановите интерактивную программу или удалите созданный контейнер. Для контейнеров с --rm Docker выполняет удаление автоматически при выходе.
-
-```bash
-docker rm -f my-mysql
-docker ps -a
-```
-
-![Завершение лабораторной](img/stage-cleanup.png)
+Развернул сервер MySQL 8 в Docker, настроил базу `mydb` и пользователя через переменные окружения, выполнил SQL-запросы с выборкой и группировкой `GROUP BY` и проверил сохранность данных при перезапуске контейнера.

@@ -2,138 +2,80 @@
 
 **Выполнил:** Тимур
 
-**Цель работы:** выполнить лабораторную работу с контейнером PostgreSQL в Docker.
+**Цель работы:** запустить СУБД **PostgreSQL** (`postgres:alpine`) в контейнере Docker, подключиться через консольный клиент `psql`, создать таблицу, выполнить SQL-запросы и проверить сохранность данных при перезапуске контейнера.
 
 ---
 
-## Подготовка окружения
+## 1. Проверка порта и запуск PostgreSQL
 
-Сначала убедитесь, что Docker доступен, проверьте список контейнеров и образов. Перед запуском проверьте, что порт выбранной работы свободен. Не удаляйте контейнеры и тома других лабораторных работ.
+Проверил, что стандартный порт `5432` свободен, и запустил контейнер `my-postgres` с паролем суперпользователя в переменной `POSTGRES_PASSWORD`:
 
-```bash
-docker version
-docker ps -a
-docker images
+```shell
+netstat -aon | grep ":5432 " || echo "Порт 5432 свободен"
+docker run -d --name my-postgres \
+  -p 5432:5432 \
+  -e POSTGRES_PASSWORD=mysecretpassword \
+  postgres:alpine
+docker ps --filter name=my-postgres
+docker images postgres
 ```
 
-Для проверки портов в Linux/WSL используйте `ss -ltn`; в PowerShell — `Get-NetTCPConnection`.
+![Запуск контейнера PostgreSQL](img/01-docker-run.png)
 
+## 2. Подключение через `psql` и проверка баз данных
 
-```bash
-docker run -d --name my-postgres -p 5432:5432 -e POSTGRES_PASSWORD=mysecretpassword postgres:alpine
-docker exec my-postgres psql -U postgres -c '\l'
-docker exec my-postgres psql -U postgres -c 'SELECT version();'
+Подключился к серверу клиентом `psql` внутри контейнера, вывел список баз данных (`\l`) и версию сервера:
+
+```shell
+docker exec -it my-postgres psql -U postgres
 ```
 
-Результат: PostgreSQL 19.0, базы `postgres`, `template0`, `template1`.
-
-![Вывод PostgreSQL](img/command-output.png)
-
-
-
-
-
-
-
-![Проверка Docker перед запуском](img/command-output.png)
-
-## Дополнительная работа с PostgreSQL
 ```sql
-CREATE TABLE IF NOT EXISTS students (id SERIAL PRIMARY KEY, name TEXT, grade INT);
-INSERT INTO students (name, grade) VALUES ('Timur', 5), ('Anna', 4), ('Ivan', 3);
+\l
+SELECT version();
+```
+
+![Список баз данных и версия PostgreSQL](img/02-psql-databases.png)
+
+## 3. Создание таблицы и выполнение SQL-запросов
+
+Создал таблицу `students`, добавил три записи, проверил выборку `SELECT * FROM students;` и список таблиц `\dt`:
+
+```sql
+CREATE TABLE students (id SERIAL PRIMARY KEY, name TEXT, grade INT);
+INSERT INTO students (name, grade) VALUES ('Тимур', 5), ('Анна', 4), ('Иван', 5);
 SELECT * FROM students;
 \dt
+exit
 ```
-Проверить контейнер и журнал:
-```bash
+
+![Создание таблицы students и выборка данных](img/03-psql-table.png)
+
+## 4. Мониторинг и процессы внутри контейнера
+
+Посмотрел потребление памяти контейнером, последние сообщения лога сервера (`ready to accept connections`) и список рабочих процессов PostgreSQL:
+
+```shell
 docker stats --no-stream my-postgres
-docker logs --tail 20 my-postgres
-docker inspect my-postgres --format "{{.State.Status}}"
-```
-![Результаты запросов](img/command-output.png)
-
-![Вывод таблицы students в psql](img/stage-sql-results.png)
-
-Проверка параметров контейнера, системы и повторного подключения после перезапуска:
-
-```bash
-docker inspect my-postgres --format '{{.State.Status}} {{json .NetworkSettings.Ports}}'
-docker exec my-postgres sh -c 'whoami; cat /etc/os-release; ls /var/lib/postgresql; ps aux'
-docker stop my-postgres
-docker start my-postgres
-docker exec my-postgres psql -U postgres -c 'SELECT * FROM students;'
+docker logs my-postgres 2>&1 | tail -n 6
+docker exec my-postgres sh -c "cat /etc/os-release | head -n 3 && ps aux"
 ```
 
-![Остановка и повторный запуск с чтением прежних данных](img/stage-persistence.png)
+![docker stats, логи и процессы PostgreSQL](img/04-stats-inside.png)
 
-## Проверка состояния и завершение работы
+## 5. Проверка сохранности данных при перезапуске и очистка
 
-Проверьте состояние контейнера и последние сообщения журнала:
+Остановил и заново запустил контейнер `my-postgres`, убедился, что записи в таблице `students` сохранились, после чего удалил контейнер вместе с его анонимным томом (`docker rm -v`):
 
-```bash
+```shell
+docker stop my-postgres && docker start my-postgres
+docker exec my-postgres psql -U postgres -c "SELECT * FROM students;"
+docker stop my-postgres && docker rm -v my-postgres
 docker ps -a --filter name=my-postgres
-docker logs --tail 20 my-postgres
 ```
 
-Чтобы остановить и удалить контейнер после работы:
+![Проверка сохранности данных после перезапуска и удаление](img/05-restart-cleanup.png)
 
-```bash
-docker rm -f my-postgres
-```
+## Вывод
 
-Именованные тома удаляйте отдельно только если данные больше не нужны. Для временных контейнеров, запущенных с --rm, ручное удаление не требуется.
-
-## Полный ход работы по этапам
-
-### 1. Проверка Docker и окружения
-
-Перед началом сверяются версия Docker, уже существующие контейнеры и образы. Состояние чужих учебных работ сохраняется; очистка выполняется только для ресурсов этой лабораторной. Перед запуском проверяются порты: 5432.
-
-```bash
-docker version
-docker ps -a
-docker images
-ss -tuln | grep -E ':(5432)([[:space:]]|$)' || echo 'Порт свободен'
-```
-
-![Проверка окружения и порта](img/stage-preparation.png)
-
-### 2. Загрузка образа и создание контейнера
-
-Команда запускает сервис с именем контейнера и портом из этой работы. После неё проверяются контейнер и загруженный образ:
-
-```bash
-docker pull postgres:alpine
-docker run -d --name my-postgres -p 5432:5432 -e POSTGRES_PASSWORD=mysecretpassword postgres:alpine
-docker ps
-docker images
-```
-
-![Загрузка образа и запуск контейнера](img/stage-launch.png)
-
-### 3. Проверка приложения и команды внутри контейнера
-
-Выполните проверочные команды, относящиеся к этой работе:
-
-```bash
-docker exec my-postgres psql -U postgres -c "\\l"; docker exec my-postgres psql -U postgres -c "SELECT version();"
-```
-
-Дополнительная проверка состояния и журнала:
-
-```bash
-docker stats --no-stream my-postgres; docker logs --tail 10 my-postgres; docker exec my-postgres psql -U postgres -c "\\dt"
-```
-
-![Проверка приложения и команд](img/stage-work.png)
-
-### 4. Остановка и удаление
-
-Остановите интерактивную программу или удалите созданный контейнер. Для контейнеров с --rm Docker выполняет удаление автоматически при выходе.
-
-```bash
-docker rm -f my-postgres
-docker ps -a
-```
-
-![Завершение лабораторной](img/stage-cleanup.png)
+Запустил сервер PostgreSQL в Docker, подключился через `psql`, создал и заполнил таблицу `students`, проверил сохранение данных в томе при остановке и повторном старте контейнера и корректно удалил контейнер вместе с томом.

@@ -2,93 +2,68 @@
 
 **Выполнил:** Тимур
 
-**Цель работы:** запустить Apache (`httpd:alpine`) в Docker и подключить каталог сайта с хоста через bind mount. Изменения в `site/index.html` должны сразу отображаться в браузере.
+**Цель работы:** запустить веб-сервер **Apache** (`httpd:alpine`) в Docker с монтированием каталога сайта с хост-машины через bind mount (`-v`), проверить мгновенное обновление страницы в браузере при редактировании файла на хосте.
 
-Образ: [httpd на Docker Hub](https://hub.docker.com/_/httpd).
+---
 
-## 1. Проверка Docker и порта
+## 1. Подготовка папки проекта и проверка порта
 
-Работа выполняется в Linux/WSL. Сначала проверьте Docker, текущие контейнеры и свободен ли порт `8089`:
+Проверил, что порт `8089` свободен, создал каталог `site` и подготовил начальный файл `site/index.html` с тегом `<meta charset="UTF-8">`:
 
-```bash
-docker version
-docker ps -a
-docker images
-ss -tuln | grep -E ':(8089)([[:space:]]|$)' || echo 'Порт 8089 свободен'
+```shell
+netstat -aon | grep ":8089 " || echo "Порт 8089 свободен"
+ls -la site && cat site/index.html
 ```
 
-Не удаляйте чужие учебные контейнеры. `docker container prune` удаляет все остановленные контейнеры Docker-хоста, а `docker volume prune` — все неиспользуемые тома; перед их запуском отдельно проверьте ресурсы.
+![Проверка порта и начального файла сайта](img/01-create-site.png)
 
-![Иллюстрация подготовки и проверки порта](img/stage-preparation.png)
+## 2. Запуск Apache с монтированием папки `site`
 
-## 2. Подготовка сайта
+Запустил контейнер `my-apache-site`, примонтировав локальную папку `$(pwd)/site` в `/usr/local/apache2/htdocs` внутри контейнера:
 
-Перейдите в папку проекта. Файл `site/index.html` уже находится рядом с этим README. Проверьте его содержимое и наличие UTF-8 кодировки:
-
-```bash
-cd apache-static-site
-cat site/index.html
-ls -la site
-```
-
-Если проект расположен в другом месте, укажите фактический путь к папке `apache-static-site`.
-
-![Иллюстрация файла сайта](img/stage-site.png)
-
-## 3. Загрузка образа и запуск Apache
-
-Из каталога `apache-static-site` загрузите образ и запустите контейнер. `$(pwd)/site` подключает каталог сайта с хоста к `/usr/local/apache2/htdocs` внутри контейнера. Публикация порта привязана к loopback компьютера:
-
-```bash
-docker pull httpd:alpine
+```shell
 docker run -d --name my-apache-site \
   -p 127.0.0.1:8089:80 \
-  -v "$(pwd)/site:/usr/local/apache2/htdocs:ro" \
+  -v "$(pwd)/site:/usr/local/apache2/htdocs" \
   httpd:alpine
-docker ps
-docker images httpd:alpine
+docker ps --filter name=my-apache-site
 ```
 
-Откройте [http://localhost:8089](http://localhost:8089). Проверить ответ сервера можно также командой:
+![Запуск контейнера my-apache-site](img/02-docker-run.png)
 
-```bash
-curl -sSI http://localhost:8089/
+Открыл `http://localhost:8089/` в браузере — сервер отдаёт начальную страницу из папки на хосте:
+
+![Начальная страница в браузере](img/03-web-hello.png)
+
+## 3. Обновление страницы на хосте
+
+Заменил содержимое [site/index.html](site/index.html) прямо на хост-машине на полноценную русскоязычную страницу с карточками и обновил вкладку браузера. Перезапускать контейнер не потребовалось:
+
+![Обновлённый статический сайт в браузере](img/04-web-site.png)
+
+## 4. Проверка монтирования, мониторинг и удаление
+
+Сверил размер файла на хосте и внутри контейнера, проверил заголовки ответа Apache через `curl`, статистику и логи:
+
+```shell
+ls -la site
 docker exec my-apache-site ls -la /usr/local/apache2/htdocs
-docker exec my-apache-site head -n 8 /usr/local/apache2/htdocs/index.html
-```
-
-![Иллюстрация запуска и проверки Apache](img/stage-launch.png)
-
-## 4. Изменение страницы и проверка монтирования
-
-Измените `site/index.html` любым редактором на хосте и сохраните файл. Обновите страницу в браузере: bind mount передаёт изменения контейнеру сразу, пересобирать образ и перезапускать сервер не нужно.
-
-Проверьте файл с обеих сторон и изучите ресурсы и журнал:
-
-```bash
-printf '\n<p>Страница обновлена на хосте.</p>\n' >> site/index.html
-tail -n 5 site/index.html
-docker exec my-apache-site tail -n 5 /usr/local/apache2/htdocs/index.html
-curl -sSI http://localhost:8089/
+curl -sI http://localhost:8089/
 docker stats --no-stream my-apache-site
-docker logs --tail 20 my-apache-site
+docker logs --tail 6 my-apache-site
 ```
 
-![Иллюстрация проверки сайта и журналов](img/stage-work.png)
+![Проверка монтирования, статистика и логи](img/05-mount-check.png)
 
-## 5. Завершение работы
+Остановил и удалил контейнер после завершения работы (файлы сайта сохранились на хосте в папке `site/`):
 
-Остановите и удалите контейнер. Файлы сайта остаются в папке проекта:
-
-```bash
-docker rm -f my-apache-site
+```shell
+docker stop my-apache-site && docker rm my-apache-site
 docker ps -a --filter name=my-apache-site
 ```
 
-![Иллюстрация завершения работы](img/stage-cleanup.png)
+![Остановка и удаление контейнера](img/06-cleanup.png)
 
 ## Вывод
 
-Apache отдаёт статический сайт из локального каталога, подключённого в контейнер через bind mount. Файл можно изменять на хосте, а результат сразу проверять браузером или `curl`.
-
-> Изображения `stage-*.svg` — иллюстративные макеты команд, не фотографии реального выполнения. Результат запуска контейнера следует подтвердить собственными выводами терминала и браузера.
+Запустил Apache (`httpd:alpine`) с примонтированным локальным каталогом через `-v`. Убедился, что файлы статического сайта можно редактировать на хост-машине, а веб-сервер в контейнере сразу отдаёт обновлённую версию без пересборки образа и перезапуска контейнера.
