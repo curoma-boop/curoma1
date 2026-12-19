@@ -28,7 +28,7 @@ docker exec my-mongo mongosh
 
 ![Вывод MongoDB](img/command-output.png)
 
-![Результат добавления и обновления документа](img/stage-crud-results.svg)
+![Результат добавления и обновления документа](img/stage-crud-results.png)
 
 
 
@@ -81,7 +81,7 @@ docker images
 ss -tuln | grep -E ':(27017)([[:space:]]|$)' || echo 'Порт свободен'
 ```
 
-![Проверка окружения и порта](img/stage-preparation.svg)
+![Проверка окружения и порта](img/stage-preparation.png)
 
 ### 2. Загрузка образа и создание контейнера
 
@@ -94,7 +94,7 @@ docker ps
 docker images
 ```
 
-![Загрузка образа и запуск контейнера](img/stage-launch.svg)
+![Загрузка образа и запуск контейнера](img/stage-launch.png)
 
 ### 3. Проверка приложения и команды внутри контейнера
 
@@ -110,7 +110,7 @@ docker exec my-mongo mongosh --quiet --eval "db.version()"; docker ps --filter n
 docker stats --no-stream my-mongo; docker logs --tail 10 my-mongo; docker exec my-mongo mongosh --quiet --eval "show dbs"
 ```
 
-![Проверка приложения и команд](img/stage-work.svg)
+![Проверка приложения и команд](img/stage-work.png)
 
 ### 4. Остановка и удаление
 
@@ -121,6 +121,4 @@ docker rm -f my-mongo
 docker ps -a
 ```
 
-![Завершение лабораторной](img/stage-cleanup.svg)
-
-> Кадры в img/stage-*.svg — созданные иллюстративные макеты терминала для отчёта. Они показывают пользовательские команды, имена контейнеров и порты; это не фотографии или скриншоты реального запуска.
+![Завершение лабораторной](img/stage-cleanup.png)

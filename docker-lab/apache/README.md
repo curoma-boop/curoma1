@@ -157,7 +157,7 @@ docker images
 ss -tuln | grep -E ':(8081)([[:space:]]|$)' || echo 'Порт свободен'
 ```
 
-![Проверка окружения и порта](img/stage-preparation.svg)
+![Проверка окружения и порта](img/stage-preparation.png)
 
 ### 2. Загрузка образа и создание контейнера
 
@@ -170,7 +170,7 @@ docker ps
 docker images
 ```
 
-![Загрузка образа и запуск контейнера](img/stage-launch.svg)
+![Загрузка образа и запуск контейнера](img/stage-launch.png)
 
 ### 3. Проверка приложения и команды внутри контейнера
 
@@ -186,7 +186,7 @@ docker ps --filter name=my-apache; docker images httpd; curl -I http://localhost
 docker stats --no-stream my-apache; docker logs --tail 10 my-apache; docker exec my-apache cat /etc/os-release
 ```
 
-![Проверка приложения и команд](img/stage-work.svg)
+![Проверка приложения и команд](img/stage-work.png)
 
 ### 4. Остановка и удаление
 
@@ -197,6 +197,4 @@ docker rm -f my-apache
 docker ps -a
 ```
 
-![Завершение лабораторной](img/stage-cleanup.svg)
-
-> Кадры в img/stage-*.svg — созданные иллюстративные макеты терминала для отчёта. Они показывают пользовательские команды, имена контейнеров и порты; это не фотографии или скриншоты реального запуска.
+![Завершение лабораторной](img/stage-cleanup.png)

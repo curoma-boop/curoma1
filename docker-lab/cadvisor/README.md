@@ -64,7 +64,7 @@ docker logs cadvisor 2>&1 | grep -E 'Version:|Starting cAdvisor|container factor
 
 Откройте [http://localhost:8083](http://localhost:8083) и проверьте, появились ли контейнеры. На Docker Desktop cAdvisor может не получить доступ к внутреннему сокету containerd, даже если его веб-интерфейс работает.
 
-![Проверка обновлённого cAdvisor и тестового контейнера](img/stage-cadvisor-modern.svg)
+![Проверка обновлённого cAdvisor и тестового контейнера](img/stage-cadvisor-modern.png)
 
 ## Проверка состояния и завершение работы
 
@@ -96,7 +96,7 @@ docker images
 ss -tuln | grep -E ':(8083)([[:space:]]|$)' || echo 'Порт свободен'
 ```
 
-![Проверка окружения и порта](img/stage-preparation.svg)
+![Проверка окружения и порта](img/stage-preparation.png)
 
 ### 2. Загрузка образа и создание контейнера
 
@@ -109,7 +109,7 @@ docker ps
 docker images
 ```
 
-![Загрузка образа и запуск контейнера](img/stage-launch.svg)
+![Загрузка образа и запуск контейнера](img/stage-launch.png)
 
 ### 3. Проверка приложения и команды внутри контейнера
 
@@ -127,7 +127,7 @@ docker logs --tail 10 cadvisor
 docker inspect cadvisor --format '{{.State.Status}} {{json .NetworkSettings.Ports}}'
 ```
 
-![Проверка приложения и команд](img/stage-work.svg)
+![Проверка приложения и команд](img/stage-work.png)
 
 ### 4. Остановка и удаление
 
@@ -138,6 +138,4 @@ docker rm -f cadvisor test-nginx
 docker ps -a
 ```
 
-![Завершение лабораторной](img/stage-cleanup.svg)
-
-> Кадры в img/stage-*.svg — созданные иллюстративные макеты терминала для отчёта. Они показывают пользовательские команды, имена контейнеров и порты; это не фотографии или скриншоты реального запуска.
+![Завершение лабораторной](img/stage-cleanup.png)

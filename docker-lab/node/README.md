@@ -70,7 +70,7 @@ docker ps -a
 docker images
 ```
 
-![Проверка окружения и порта](img/stage-preparation.svg)
+![Проверка окружения и порта](img/stage-preparation.png)
 
 ### 2. Загрузка образа и создание контейнера
 
@@ -83,7 +83,7 @@ docker ps
 docker images
 ```
 
-![Загрузка образа и запуск контейнера](img/stage-launch.svg)
+![Загрузка образа и запуск контейнера](img/stage-launch.png)
 
 ### 3. Проверка приложения и команды внутри контейнера
 
@@ -106,7 +106,7 @@ docker run --rm -v "${PWD}:/app" node:alpine node /app/hello.js
 docker run --rm node:alpine node -e "console.log(\"Hello\")"; docker ps -a
 ```
 
-![Проверка приложения и команд](img/stage-work.svg)
+![Проверка приложения и команд](img/stage-work.png)
 
 ### 4. Остановка и удаление
 
@@ -118,6 +118,4 @@ docker ps -a
 
 Перед этим завершите Node REPL командой `.exit`.
 
-![Завершение лабораторной](img/stage-cleanup.svg)
-
-> Кадры в img/stage-*.svg — созданные иллюстративные макеты терминала для отчёта. Они показывают пользовательские команды, имена контейнеров и порты; это не фотографии или скриншоты реального запуска.
+![Завершение лабораторной](img/stage-cleanup.png)

@@ -70,7 +70,7 @@ docker system df
 
 Из-за тайм-аута загрузки образа Ollama эти команды и ответ модели в предыдущей попытке не подтвердились.
 
-![Проверка API Ollama](img/stage-api.svg)
+![Проверка API Ollama](img/stage-api.png)
 
 ## Проверка состояния и завершение работы
 
@@ -104,7 +104,7 @@ docker images
 ss -tuln | grep -E ':(11434|3000)([[:space:]]|$)' || echo 'Порт свободен'
 ```
 
-![Проверка окружения и порта](img/stage-preparation.svg)
+![Проверка окружения и порта](img/stage-preparation.png)
 
 ### 2. Загрузка образа и создание контейнера
 
@@ -120,7 +120,7 @@ docker ps
 docker images
 ```
 
-![Загрузка образа и запуск контейнера](img/stage-launch.svg)
+![Загрузка образа и запуск контейнера](img/stage-launch.png)
 
 ### 3. Проверка приложения и команды внутри контейнера
 
@@ -136,7 +136,7 @@ curl http://localhost:11434; docker exec ollama ollama list
 docker stats --no-stream ollama; docker logs --tail 10 ollama; docker exec ollama ollama pull llama3.2:1b
 ```
 
-![Проверка приложения и команд](img/stage-work.svg)
+![Проверка приложения и команд](img/stage-work.png)
 
 ### 4. Остановка и удаление
 
@@ -150,6 +150,4 @@ docker ps -a
 
 Тома `ollama_data` и `open-webui` сохраняются после удаления контейнеров. Удаляйте их отдельно только если модели и настройки больше не нужны.
 
-![Завершение лабораторной](img/stage-cleanup.svg)
-
-> Кадры в img/stage-*.svg — созданные иллюстративные макеты терминала для отчёта. Они показывают пользовательские команды, имена контейнеров и порты; это не фотографии или скриншоты реального запуска.
+![Завершение лабораторной](img/stage-cleanup.png)

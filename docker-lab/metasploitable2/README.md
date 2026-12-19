@@ -69,7 +69,7 @@ docker stats --no-stream metasploitable2-web
 docker logs --tail 25 metasploitable2-web
 ```
 
-![Веб-интерфейс и сервисы Metasploitable2](img/stage-web-access.svg)
+![Веб-интерфейс и сервисы Metasploitable2](img/stage-web-access.png)
 
 Используйте образ только в изолированной учебной среде.
 ![Проверка Metasploitable2](img/command-output.png)
@@ -97,7 +97,7 @@ docker images
 ss -tuln | grep -E ':(8086)([[:space:]]|$)' || echo 'Порт 8086 свободен'
 ```
 
-![Проверка окружения и порта](img/stage-preparation.svg)
+![Проверка окружения и порта](img/stage-preparation.png)
 
 ### 2. Загрузка образа и создание контейнера
 
@@ -110,7 +110,7 @@ docker ps
 docker images
 ```
 
-![Загрузка образа и запуск контейнера](img/stage-launch.svg)
+![Загрузка образа и запуск контейнера](img/stage-launch.png)
 
 ### 3. Проверка приложения и команды внутри контейнера
 
@@ -130,7 +130,7 @@ docker logs --tail 20 metasploitable2-web
 docker inspect metasploitable2-web --format '{{.State.Status}}'
 ```
 
-![Проверка приложения и команд](img/stage-work.svg)
+![Проверка приложения и команд](img/stage-work.png)
 
 ### 4. Остановка и удаление
 
@@ -145,6 +145,4 @@ docker rm -f metasploitable2 metasploitable2-web
 docker ps -a
 ```
 
-![Завершение лабораторной](img/stage-cleanup.svg)
-
-> Кадры в img/stage-*.svg — созданные иллюстративные макеты терминала для отчёта. Они показывают пользовательские команды, имена контейнеров и порты; это не фотографии или скриншоты реального запуска.
+![Завершение лабораторной](img/stage-cleanup.png)

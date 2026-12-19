@@ -19,7 +19,7 @@ ss -tuln | grep -E ':(8089)([[:space:]]|$)' || echo 'Порт 8089 свобод�
 
 Не удаляйте чужие учебные контейнеры. `docker container prune` удаляет все остановленные контейнеры Docker-хоста, а `docker volume prune` — все неиспользуемые тома; перед их запуском отдельно проверьте ресурсы.
 
-![Иллюстрация подготовки и проверки порта](img/stage-preparation.svg)
+![Иллюстрация подготовки и проверки порта](img/stage-preparation.png)
 
 ## 2. Подготовка сайта
 
@@ -33,7 +33,7 @@ ls -la site
 
 Если проект расположен в другом месте, укажите фактический путь к папке `apache-static-site`.
 
-![Иллюстрация файла сайта](img/stage-site.svg)
+![Иллюстрация файла сайта](img/stage-site.png)
 
 ## 3. Загрузка образа и запуск Apache
 
@@ -57,7 +57,7 @@ docker exec my-apache-site ls -la /usr/local/apache2/htdocs
 docker exec my-apache-site head -n 8 /usr/local/apache2/htdocs/index.html
 ```
 
-![Иллюстрация запуска и проверки Apache](img/stage-launch.svg)
+![Иллюстрация запуска и проверки Apache](img/stage-launch.png)
 
 ## 4. Изменение страницы и проверка монтирования
 
@@ -74,7 +74,7 @@ docker stats --no-stream my-apache-site
 docker logs --tail 20 my-apache-site
 ```
 
-![Иллюстрация проверки сайта и журналов](img/stage-work.svg)
+![Иллюстрация проверки сайта и журналов](img/stage-work.png)
 
 ## 5. Завершение работы
 
@@ -85,7 +85,7 @@ docker rm -f my-apache-site
 docker ps -a --filter name=my-apache-site
 ```
 
-![Иллюстрация завершения работы](img/stage-cleanup.svg)
+![Иллюстрация завершения работы](img/stage-cleanup.png)
 
 ## Вывод
 

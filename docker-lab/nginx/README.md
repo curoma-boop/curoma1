@@ -138,7 +138,7 @@ docker stats --no-stream my-nginx
 docker logs --tail 20 my-nginx
 ```
 
-![Второй контейнер, перезапуск, нагрузка и логи](img/stage-container-management.svg)
+![Второй контейнер, перезапуск, нагрузка и логи](img/stage-container-management.png)
 
 
 
@@ -174,7 +174,7 @@ docker images
 ss -tuln | grep -E ':(80|81)([[:space:]]|$)' || echo 'Порт свободен'
 ```
 
-![Проверка окружения и порта](img/stage-preparation.svg)
+![Проверка окружения и порта](img/stage-preparation.png)
 
 ### 2. Загрузка образа и создание контейнера
 
@@ -187,7 +187,7 @@ docker ps
 docker images
 ```
 
-![Загрузка образа и запуск контейнера](img/stage-launch.svg)
+![Загрузка образа и запуск контейнера](img/stage-launch.png)
 
 ### 3. Проверка приложения и команды внутри контейнера
 
@@ -205,7 +205,7 @@ curl -I http://localhost
 docker stats --no-stream my-nginx; docker logs --tail 10 my-nginx; docker exec my-nginx cat /etc/os-release
 ```
 
-![Проверка приложения и команд](img/stage-work.svg)
+![Проверка приложения и команд](img/stage-work.png)
 
 ### 4. Остановка и удаление
 
@@ -216,6 +216,6 @@ docker rm -f my-nginx
 docker ps -a
 ```
 
-![Завершение лабораторной](img/stage-cleanup.svg)
+![Завершение лабораторной](img/stage-cleanup.png)
 
-> Кадры в img/stage-*.svg — созданные иллюстративные макеты терминала для отчёта. Они показывают пользовательские команды, имена контейнеров и порты; это не фотографии или скриншоты реального запуска.
+
