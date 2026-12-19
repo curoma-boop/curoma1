@@ -2,49 +2,41 @@
 
 **Выполнил:** Тимур
 
-**Цель работы:** выполнить лабораторную работу с контейнером LibreDB Studio в Docker.
+**Цель работы:** запустить веб-среду для работы с базами данных **LibreDB Studio** (`ghcr.io/libredb/libredb-studio:latest`) в Docker с настройкой администратора через переменные окружения, авторизоваться в браузере и выполнить аналитический SQL-запрос к встроенной демонстрационной базе `Sample (Employees)`.
 
 ---
 
-## Подготовка окружения
+## 1. Проверка порта и запуск LibreDB Studio
 
-Сначала убедитесь, что Docker доступен, проверьте список контейнеров и образов. Перед запуском проверьте, что порт выбранной работы свободен. Не удаляйте контейнеры и тома других лабораторных работ.
+Проверил, что порт `3000` свободен, и запустил контейнер `libredb-studio`, передав учётные данные администратора (`ADMIN_EMAIL`, `ADMIN_PASSWORD`) и секрет подписи токенов `JWT_SECRET`:
 
-```bash
-docker version
-docker ps -a
-docker images
+```shell
+netstat -aon | grep ":3000 " || echo "Порт 3000 свободен"
+docker run -d --name libredb-studio \
+  -p 3000:3000 \
+  -e ADMIN_EMAIL=admin@example.com \
+  -e ADMIN_PASSWORD=YourStrongPassword \
+  -e JWT_SECRET=your-random-32-char-secret-string \
+  ghcr.io/libredb/libredb-studio:latest
+sleep 4 && docker ps --filter name=libredb-studio
+docker logs libredb-studio | grep -v "^$" | tail -n 12
 ```
 
-Для проверки портов в Linux/WSL используйте `ss -ltn`; в PowerShell — `Get-NetTCPConnection`.
+![Запуск контейнера LibreDB Studio и журнал инициализации](img/01-docker-run.png)
 
+## 2. Авторизация и панель администратора в браузере
 
-```bash
-docker run -d --name libredb-studio -p 3000:3000 -e ADMIN_EMAIL=admin@example.com -e ADMIN_PASSWORD=YourStrongPassword -e JWT_SECRET=your-random-32-char-secret-string ghcr.io/libredb/libredb-studio:latest
-```
+Открыл `http://localhost:3000/` в браузере — отобразилась страница входа **Sign in**:
 
-Веб-интерфейс открывается на `http://localhost:3000`. Порт нужно использовать после остановки Open WebUI, если он запущен.
+![Страница входа в LibreDB Studio](img/02-web-login.png)
 
+Вошёл под учётной записью `admin@example.com` — открылась панель управления с подключёнными демонстрационными базами данных SQLite:
 
-![Скриншот вывода команд](img/command-output.png)
+![Главный интерфейс LibreDB Studio после входа](img/03-web-dashboard.png)
 
+## 3. Выполнение SQL-запроса к демонстрационной базе
 
-
-
-
-
-
-![Проверка Docker перед запуском](img/command-output.png)
-
-## Проверка входа
-```bash
-docker ps --filter name=libredb-studio
-docker logs --tail 30 libredb-studio
-```
-Откройте `http://localhost:3000` и войдите с учётными данными, переданными контейнеру через переменные окружения.
-![Состояние LibreDB Studio](img/command-output.png)
-
-`ADMIN_PASSWORD` и `JWT_SECRET` в команде — учебные значения-заполнители. Замените их перед запуском. После входа откройте **Editor**, выберите демонстрационную базу **Sample (Employees)** и выполните запрос:
+Перешёл в SQL-редактор к базе `Sample (Employees)` и выполнил запрос с объединением таблиц `JOIN` и группировкой `GROUP BY` для подсчёта сотрудников по отделам:
 
 ```sql
 SELECT d.dept_name, COUNT(*) AS employees
@@ -54,80 +46,20 @@ GROUP BY d.dept_name
 ORDER BY employees DESC;
 ```
 
-Результат зависит от версии демонстрационной базы. В этой среде запрос и состав таблиц ещё не проверены.
+![Выполнение SQL-запроса в редакторе LibreDB Studio](img/04-web-query.png)
 
-![Пример SQL-запроса LibreDB Studio](img/stage-sql-query.png)
+## 4. Мониторинг и удаление контейнера
 
-## Проверка состояния и завершение работы
+Проверил потребление ресурсов контейнером и удалил его после завершения работы:
 
-Проверьте состояние контейнера и последние сообщения журнала:
-
-```bash
-docker ps -a --filter name=libredb-studio
-docker logs --tail 20 libredb-studio
-```
-
-Чтобы остановить и удалить контейнер после работы:
-
-```bash
-docker rm -f libredb-studio
-```
-
-Именованные тома удаляйте отдельно только если данные больше не нужны. Для временных контейнеров, запущенных с --rm, ручное удаление не требуется.
-
-## Полный ход работы по этапам
-
-### 1. Проверка Docker и окружения
-
-Перед началом сверяются версия Docker, уже существующие контейнеры и образы. Состояние чужих учебных работ сохраняется; очистка выполняется только для ресурсов этой лабораторной. Перед запуском проверяются порты: 3000.
-
-```bash
-docker version
-docker ps -a
-docker images
-ss -tuln | grep -E ':(3000)([[:space:]]|$)' || echo 'Порт свободен'
-```
-
-![Проверка окружения и порта](img/stage-preparation.png)
-
-### 2. Загрузка образа и создание контейнера
-
-Команда запускает сервис с именем контейнера и портом из этой работы. После неё проверяются контейнер и загруженный образ:
-
-```bash
-docker pull ghcr.io/libredb/libredb-studio:latest
-docker run -d --name libredb-studio -p 3000:3000 -e ADMIN_EMAIL=admin@example.com -e ADMIN_PASSWORD=YourStrongPassword -e JWT_SECRET=your-random-32-char-secret-string ghcr.io/libredb/libredb-studio:latest
-docker ps
-docker images
-```
-
-![Загрузка образа и запуск контейнера](img/stage-launch.png)
-
-### 3. Проверка приложения и команды внутри контейнера
-
-Выполните проверочные команды, относящиеся к этой работе:
-
-```bash
-docker ps --filter name=libredb-studio; docker logs --tail 20 libredb-studio
-```
-
-Дополнительная проверка состояния и журнала:
-
-```bash
+```shell
 docker stats --no-stream libredb-studio
-docker logs --tail 10 libredb-studio
-docker inspect libredb-studio --format '{{.State.Status}} {{json .NetworkSettings.Ports}}'
+docker stop libredb-studio && docker rm libredb-studio
+docker ps -a --filter name=libredb-studio
 ```
 
-![Проверка приложения и команд](img/stage-work.png)
+![docker stats и удаление контейнера LibreDB Studio](img/05-cleanup.png)
 
-### 4. Остановка и удаление
+## Вывод
 
-Остановите интерактивную программу или удалите созданный контейнер. Для контейнеров с --rm Docker выполняет удаление автоматически при выходе.
-
-```bash
-docker rm -f libredb-studio
-docker ps -a
-```
-
-![Завершение лабораторной](img/stage-cleanup.png)
+Запустил веб-IDE LibreDB Studio из реестра `ghcr.io`, настроил авторизацию администратора через переменные окружения, вошёл в систему через браузер и выполнил SQL-запрос с `JOIN` и `GROUP BY` к демонстрационной базе сотрудников.
