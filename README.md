@@ -22,9 +22,12 @@
 - [Работа BashScripting](bashscriptingwork/README.md)
 - [Демонстрационный сайт](https://curoma-boop.github.io/fishingshop/)
 - [Репозиторий сайта](https://github.com/curoma-boop/fishingshop.git)
-- [pet project](https://github.com/curoma-boop/my-ai-bot.git)
 
 ### Лабораторные работы
 
 - [Docker CLI (24 работы)](docker-lab/README.md)
 - [Docker Dockerfile (21 работа)](dockerfile-lab/README.md)
+
+## Pet project
+
+[My AI Bot](https://github.com/curoma-boop/my-ai-bot.git)
