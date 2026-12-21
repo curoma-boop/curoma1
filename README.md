@@ -1,25 +1,28 @@
-## Репозиторий по дисциплине Операционные системы и среды
+# Операционные системы и среды
 
-### Навигаци
+**Выполнил:** Тимур
 
-   **Конспекты**
+Учебный репозиторий с конспектами, самостоятельными и лабораторными работами по Linux, Bash, Git и Docker.
 
-- [Основы редактирования текста](/Text.md)
-- [Markdown](/Markdown.md)
-- [Mermaid](/Mermaid.md)
-- [BashCLI](/Linux/Bash/mermain.md)
-- [BashScripting](/Linux/Bash/bashScripting.md)
-- [Git](/Git.md)
-- [Docker ](https://github.com/curoma-boop/curoma1/blob/main/docker.md) 
+## Навигация
 
-    **Самостоятельные работы**
+### Конспекты
 
-- [Работа BashScripting](/bashscriptingwork/README.md)
-- [Мой демонстрационный сайт](https://curoma-boop.github.io/fishingshop/)
+- [Основы редактирования текста](Text.md)
+- [Markdown](Markdown.md)
+- [Mermaid](Mermaid.md)
+- [Bash CLI](Linux/Bash/mermain.md)
+- [Bash Scripting](Linux/Bash/bashScripting.md)
+- [Git](Git.md)
+- [Docker](docker.md)
+
+### Самостоятельные работы
+
+- [Работа BashScripting](bashscriptingwork/README.md)
+- [Демонстрационный сайт](https://curoma-boop.github.io/fishingshop/)
 - [Репозиторий сайта](https://github.com/curoma-boop/fishingshop.git)
 
-    **Лабратоные работы**
+### Лабораторные работы
 
-- [Docker](docker-lab/README.md)
-- [Docker Dockerfile](dockerfile-lab/README.md)
-
+- [Docker CLI (24 работы)](docker-lab/README.md)
+- [Docker Dockerfile (21 работа)](dockerfile-lab/README.md)
