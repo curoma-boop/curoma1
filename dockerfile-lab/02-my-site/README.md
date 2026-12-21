@@ -2,34 +2,52 @@
 
 **Выполнил:** Тимур
 
-**Цель работы:** упаковать собственный статический сайт `index.html` в образ `nginx:alpine` с помощью `Dockerfile`.
-
-## 1. Сборка и запуск
+## 1. Просмотр Dockerfile
 
 ```shell
 cat Dockerfile
+```
+
+![Содержимое Dockerfile](img/01-cat-dockerfile.png)
+
+## 2. Сборка образа
+
+```shell
 docker build -t df-my-site .
+```
+
+![Сборка образа df-my-site](img/02-docker-build.png)
+
+## 3. Запуск контейнера
+
+```shell
 docker run -d --name df-my-site -p 8091:80 df-my-site
+```
+
+![Запуск контейнера df-my-site](img/03-docker-run.png)
+
+## 4. Проверка состояния контейнера
+
+```shell
 docker ps --filter name=df-my-site
 ```
 
-![Сборка и запуск статического сайта](img/01-build-run.png)
+![Статус контейнера df-my-site](img/04-docker-ps.png)
 
-## 2. Проверка в браузере и очистка
-
-Открыл `http://localhost:8091/` в браузере:
+## 5. Проверка сайта в браузере и через curl
 
 ![Сайт в браузере](img/02-web-site.png)
 
-Проверил заголовки и удалил контейнер с образом:
-
 ```shell
 curl -sI http://localhost:8091/ | head -n 5
+```
+
+![Проверка HTTP-заголовков через curl](img/06-curl.png)
+
+## 6. Удаление контейнера и образа
+
+```shell
 docker rm -f df-my-site && docker rmi df-my-site
 ```
 
-![Проверка curl и удаление](img/03-cleanup.png)
-
-## Вывод
-
-Статический сайт упакован в собственный Docker-образ на базе `nginx:alpine` и проверен в браузере.
+![Удаление контейнера и образа](img/07-cleanup.png)

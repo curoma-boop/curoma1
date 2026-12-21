@@ -2,19 +2,34 @@
 
 **Выполнил:** Тимур
 
-**Цель работы:** создать дашборд с прогресс-барами (`gauge`) и рамками (`window`) на C++ и FTXUI в Docker.
-
-## Ход работы
+## 1. Просмотр Dockerfile
 
 ```shell
 cat Dockerfile
+```
+
+![Содержимое Dockerfile](img/01-cat-dockerfile.png)
+
+## 2. Сборка образа
+
+```shell
 docker build -t df-ftxui-wow .
+```
+
+![Сборка образа df-ftxui-wow](img/02-docker-build.png)
+
+## 3. Запуск контейнера
+
+```shell
 docker run --rm df-ftxui-wow
+```
+
+![Запуск контейнера df-ftxui-wow](img/03-docker-run.png)
+
+## 4. Удаление образа
+
+```shell
 docker rmi df-ftxui-wow
 ```
 
-![Сборка и запуск FTXUI Wow](img/01-build-run.png)
-
-## Вывод
-
-Собрано и запущено расширенное псевдографическое приложение на базе FTXUI.
+![Удаление образа df-ftxui-wow](img/04-docker-rmi.png)

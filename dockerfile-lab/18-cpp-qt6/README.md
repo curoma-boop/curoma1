@@ -2,19 +2,34 @@
 
 **Выполнил:** Тимур
 
-**Цель работы:** собрать C++-приложение с библиотекой **Qt6** (`qt6-base-dev`) внутри Docker.
-
-## Ход работы
+## 1. Просмотр Dockerfile
 
 ```shell
 cat Dockerfile
+```
+
+![Содержимое Dockerfile](img/01-cat-dockerfile.png)
+
+## 2. Сборка образа
+
+```shell
 docker build -t df-qt6 .
+```
+
+![Сборка образа df-qt6](img/02-docker-build.png)
+
+## 3. Запуск контейнера
+
+```shell
 docker run --rm df-qt6
+```
+
+![Запуск контейнера df-qt6](img/03-docker-run.png)
+
+## 4. Удаление образа
+
+```shell
 docker rmi df-qt6
 ```
 
-![Сборка и запуск Qt6 C++](img/01-build-run.png)
-
-## Вывод
-
-Приложение на C++ с Qt6 успешно скомпилировано и запущено в контейнере.
+![Удаление образа df-qt6](img/04-docker-rmi.png)

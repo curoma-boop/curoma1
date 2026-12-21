@@ -2,19 +2,34 @@
 
 **Выполнил:** Тимур
 
-**Цель работы:** создать `Dockerfile` для запуска Python-скрипта `app.py` внутри образа `python:alpine`.
-
-## Ход работы
+## 1. Просмотр Dockerfile
 
 ```shell
 cat Dockerfile
+```
+
+![Содержимое Dockerfile](img/01-cat-dockerfile.png)
+
+## 2. Сборка образа
+
+```shell
 docker build -t df-python .
+```
+
+![Сборка образа df-python](img/02-docker-build.png)
+
+## 3. Запуск контейнера
+
+```shell
 docker run --rm df-python
+```
+
+![Запуск контейнера df-python](img/03-docker-run.png)
+
+## 4. Удаление образа
+
+```shell
 docker rmi df-python
 ```
 
-![Сборка и запуск Python-приложения](img/01-build-run.png)
-
-## Вывод
-
-Собран образ `df-python` с приложением `app.py` и проверен его вывод в контейнере.
+![Удаление образа df-python](img/04-docker-rmi.png)

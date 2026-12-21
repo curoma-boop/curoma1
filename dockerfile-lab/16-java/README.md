@@ -2,19 +2,34 @@
 
 **Выполнил:** Тимур
 
-**Цель работы:** скомпилировать Java-приложение в образе `eclipse-temurin:21-jdk-alpine` и запустить байт-код в `eclipse-temurin:21-jre-alpine`.
-
-## Ход работы
+## 1. Просмотр Dockerfile
 
 ```shell
 cat Dockerfile
+```
+
+![Содержимое Dockerfile](img/01-cat-dockerfile.png)
+
+## 2. Сборка образа
+
+```shell
 docker build -t df-java .
+```
+
+![Сборка образа df-java](img/02-docker-build.png)
+
+## 3. Запуск контейнера
+
+```shell
 docker run --rm df-java
+```
+
+![Запуск контейнера df-java](img/03-docker-run.png)
+
+## 4. Удаление образа
+
+```shell
 docker rmi df-java
 ```
 
-![Multi-stage сборка и запуск Java](img/01-build-run.png)
-
-## Вывод
-
-Java-приложение скомпилировано через `javac` и запущено в JRE-образе.
+![Удаление образа df-java](img/04-docker-rmi.png)

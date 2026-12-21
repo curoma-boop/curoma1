@@ -2,19 +2,34 @@
 
 **Выполнил:** Тимур
 
-**Цель работы:** скомпилировать TypeScript (`app.ts`) в JavaScript через `tsc` и запустить результат в runtime-образе `node:alpine`.
-
-## Ход работы
+## 1. Просмотр Dockerfile
 
 ```shell
 cat Dockerfile
+```
+
+![Содержимое Dockerfile](img/01-cat-dockerfile.png)
+
+## 2. Сборка образа
+
+```shell
 docker build -t df-typescript .
+```
+
+![Сборка образа df-typescript](img/02-docker-build.png)
+
+## 3. Запуск контейнера
+
+```shell
 docker run --rm df-typescript
+```
+
+![Запуск контейнера df-typescript](img/03-docker-run.png)
+
+## 4. Удаление образа
+
+```shell
 docker rmi df-typescript
 ```
 
-![Сборка и запуск TypeScript](img/01-build-run.png)
-
-## Вывод
-
-TypeScript-код скомпилирован в multi-stage образе и выполнен в Node.js.
+![Удаление образа df-typescript](img/04-docker-rmi.png)

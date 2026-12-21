@@ -2,19 +2,34 @@
 
 **Выполнил:** Тимур
 
-**Цель работы:** собрать приложение на C++ с библиотекой **FLTK** внутри Docker-контейнера.
-
-## Ход работы
+## 1. Просмотр Dockerfile
 
 ```shell
 cat Dockerfile
+```
+
+![Содержимое Dockerfile](img/01-cat-dockerfile.png)
+
+## 2. Сборка образа
+
+```shell
 docker build -t df-fltk .
+```
+
+![Сборка образа df-fltk](img/02-docker-build.png)
+
+## 3. Запуск контейнера
+
+```shell
 docker run --rm df-fltk
+```
+
+![Запуск контейнера df-fltk](img/03-docker-run.png)
+
+## 4. Удаление образа
+
+```shell
 docker rmi df-fltk
 ```
 
-![Сборка и запуск FLTK](img/01-build-run.png)
-
-## Вывод
-
-Приложение на C++ с линковкой `-lfltk` успешно скомпилировано и запущено в контейнере.
+![Удаление образа df-fltk](img/04-docker-rmi.png)

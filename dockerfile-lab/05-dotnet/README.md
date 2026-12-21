@@ -2,19 +2,34 @@
 
 **Выполнил:** Тимур
 
-**Цель работы:** собрать консольное приложение на C# (.NET 8) с использованием multi-stage сборки (`sdk:8.0` -> `runtime:8.0`).
-
-## Ход работы
+## 1. Просмотр Dockerfile
 
 ```shell
 cat Dockerfile
+```
+
+![Содержимое Dockerfile](img/01-cat-dockerfile.png)
+
+## 2. Сборка образа
+
+```shell
 docker build -t df-dotnet .
+```
+
+![Сборка образа df-dotnet](img/02-docker-build.png)
+
+## 3. Запуск контейнера
+
+```shell
 docker run --rm df-dotnet
+```
+
+![Запуск контейнера df-dotnet](img/03-docker-run.png)
+
+## 4. Удаление образа
+
+```shell
 docker rmi df-dotnet
 ```
 
-![Multi-stage сборка и запуск .NET](img/01-build-run.png)
-
-## Вывод
-
-Приложение на C# скомпилировано и опубликовано в компактный runtime-образ .NET 8.
+![Удаление образа df-dotnet](img/04-docker-rmi.png)

@@ -2,19 +2,34 @@
 
 **Выполнил:** Тимур
 
-**Цель работы:** скомпилировать приложение на **Rust** в multi-stage образе (`rust:alpine` -> `alpine:latest`).
-
-## Ход работы
+## 1. Просмотр Dockerfile
 
 ```shell
 cat Dockerfile
+```
+
+![Содержимое Dockerfile](img/01-cat-dockerfile.png)
+
+## 2. Сборка образа
+
+```shell
 docker build -t df-rust .
+```
+
+![Сборка образа df-rust](img/02-docker-build.png)
+
+## 3. Запуск контейнера
+
+```shell
 docker run --rm df-rust
+```
+
+![Запуск контейнера df-rust](img/03-docker-run.png)
+
+## 4. Удаление образа
+
+```shell
 docker rmi df-rust
 ```
 
-![Сборка и запуск Rust](img/01-build-run.png)
-
-## Вывод
-
-Бинарный файл на Rust скомпилирован через `rustc` и запущен в минимальном образе Alpine.
+![Удаление образа df-rust](img/04-docker-rmi.png)
